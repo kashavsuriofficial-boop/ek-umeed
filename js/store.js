@@ -16,15 +16,14 @@
       volunteerHours: 0,
       volunteerCount: 0,
       whatsappMembers: 37,
+      upiRegisteredCount: 0,
       upiContributionsCount: 0,
       pendingContributionsCount: 0,
-      upiTotalAmount: 0,
       studyAndHealthKits: 0,
       mealsAndTrees: 0
     },
     causes: [],
     volunteers: [],
-    upiContributions: [],
     logs: [],
     storyActions: {},
     config: {
@@ -111,7 +110,7 @@
         method: 'POST',
         body: JSON.stringify(payload)
       });
-      return body.state;
+      return body;
     },
 
     async addContribution(payload) {
@@ -122,18 +121,26 @@
       return body;
     },
 
-    async getPendingContributions(verifyPin) {
-      const body = await apiRequest('/api/contributions/pending', {
+    async getPendingContributions(verifyPin, month) {
+      const body = await apiRequest('/api/admin/dashboard', {
         method: 'POST',
-        body: JSON.stringify({ verifyPin })
+        body: JSON.stringify({ verifyPin, month: month || 'all' })
       });
       return body;
     },
 
-    async decideContribution(id, action, verifyPin) {
+    async decideContribution(id, action, verifyPin, month) {
       const body = await apiRequest('/api/contributions/decision', {
         method: 'POST',
-        body: JSON.stringify({ id, action, verifyPin })
+        body: JSON.stringify({ id, action, verifyPin, month: month || 'all' })
+      });
+      return body;
+    },
+
+    async adminViewReceipt(id, verifyPin) {
+      const body = await apiRequest('/api/receipt/admin-view', {
+        method: 'POST',
+        body: JSON.stringify({ id, verifyPin })
       });
       return body;
     },
