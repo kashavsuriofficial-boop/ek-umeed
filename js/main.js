@@ -417,9 +417,14 @@
         const location = document.getElementById('nc-location').value.trim();
         const cadence = document.getElementById('nc-cadence').value.trim();
         const summary = document.getElementById('nc-summary').value.trim();
+        const adminPin = document.getElementById('nc-admin-pin')?.value.trim() || '';
 
         if (title.length < 4 || summary.length < 10 || !unit || !location || goal < 5) {
           if (ncError) ncError.textContent = 'Please complete all required fields (goal at least 5).';
+          return;
+        }
+        if (!adminPin) {
+          if (ncError) ncError.textContent = 'Coordinator PIN is required.';
           return;
         }
 
@@ -427,7 +432,7 @@
         if (submitBtn) submitBtn.disabled = true;
 
         try {
-          await Store.addCause({ category, goal, title, unit, location, cadence, summary });
+          await Store.addCause({ category, goal, title, unit, location, cadence, summary, adminPin });
           newCauseForm.reset();
           closeNewCauseModal();
           renderCauses();
@@ -1020,13 +1025,19 @@
     if (waConfigForm) {
       waConfigForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const waAdminPin = document.getElementById('wa-admin-pin');
         const waInput = document.getElementById('wa-group-input');
         const waMembersInput = document.getElementById('wa-members-input');
         const waMsg = document.getElementById('wa-config-msg');
+        const adminPin = waAdminPin ? waAdminPin.value.trim() : '';
         const url = waInput ? waInput.value.trim() : '';
         const membersCount = waMembersInput ? Number(waMembersInput.value) : 0;
         if (waMsg) waMsg.textContent = '';
 
+        if (!adminPin) {
+          if (waMsg) waMsg.textContent = 'Enter Coordinator PIN first.';
+          return;
+        }
         if (!url) {
           if (waMsg) waMsg.textContent = 'Please paste a https://chat.whatsapp.com/... invite link.';
           return;
@@ -1040,23 +1051,25 @@
         const cfg = state.config || {};
         try {
           await Store.saveConfig({
+            adminPin,
             upiId: cfg.upiId || 'aryansharma309242-2@oksbi',
             upiName: cfg.upiName || 'Aryan Sharma - Ek Umeed',
             whatsappGroupUrl: url,
             whatsappMembers: Math.floor(membersCount)
           });
           renderDirectSupport();
+          if (waAdminPin) waAdminPin.value = '';
           if (waMsg) waMsg.textContent = 'WhatsApp Group info saved and live!';
           showToast('WhatsApp Group info updated!');
         } catch (err) {
-          if (waMsg) waMsg.textContent = err.message || 'Invalid WhatsApp info.';
+          if (waMsg) waMsg.textContent = err.message || 'Invalid PIN or WhatsApp info.';
         }
       });
     }
   }
 
   /* ------------------------------------------------------------------------
-     9. Global Reset & Real-Time Polling Sync
+     9. Real-Time Polling Sync
      ------------------------------------------------------------------------ */
   function renderActivePage() {
     renderHome();
@@ -1066,19 +1079,6 @@
     if (renderVolunteerFeedFn) renderVolunteerFeedFn();
     if (renderTransparencyFn) renderTransparencyFn();
   }
-
-  document.querySelectorAll('.js-reset-data').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (!Store) return;
-      try {
-        await Store.resetAll();
-        renderActivePage();
-        showToast('All collected records cleared back to 0.');
-      } catch (err) {
-        showToast('Unable to reset database right now.');
-      }
-    });
-  });
 
   async function initAndPoll() {
     if (!Store) return;
