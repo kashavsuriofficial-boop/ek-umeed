@@ -12,6 +12,15 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- 1-Second K Groups Opening Splash Screen -->
+  <div id="k-groups-splash" class="k-splash" aria-hidden="true">
+    <div class="k-splash-inner">
+      <img id="k-groups-logo-img" class="k-splash-logo" src="assets/k-groups-logo.jpg" alt="K Groups" width="148" height="148" />
+      <span class="k-splash-title">K Groups</span>
+      <span class="k-splash-sub">Presents Ek Umeed</span>
+    </div>
+  </div>
+
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -206,7 +215,7 @@
               <div class="founders-live-stats" aria-label="Live anonymous community counts">
                 <div class="live-stat-pill">
                   <span class="live-dot" aria-hidden="true"></span>
-                  <span>WhatsApp Group Members: <strong id="founders-wa-members">0</strong></span>
+                  <span>WhatsApp Group Members: <strong id="founders-wa-members">36</strong></span>
                 </div>
                 <div class="live-stat-pill">
                   <span>Registered Joined: <strong id="founders-members-joined">0</strong></span>
@@ -335,62 +344,81 @@
                     </select>
                   </div>
                 </div>
-                <div class="form-group">
-                  <label for="upi-contrib-ref">UPI Ref / UTR Last 4 Digits (Optional)</label>
-                  <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 4821" maxlength="24" />
+                <div class="form-grid form-grid-2">
+                  <div class="form-group">
+                    <label for="upi-contrib-ref">UPI Ref / UTR Last 4 Digits (Optional)</label>
+                    <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 4821" maxlength="24" />
+                  </div>
+                  <div class="form-group">
+                    <label for="upi-contrib-phone">WhatsApp Number for Receipt (Optional)</label>
+                    <input id="upi-contrib-phone" class="form-control" type="tel" placeholder="e.g., 9876543210" maxlength="16" />
+                  </div>
                 </div>
                 <p id="upi-record-error" class="form-error" role="alert" style="margin:0;"></p>
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
-                  <button type="submit" class="btn btn-gold btn-sm">Confirm &amp; Register Contribution</button>
+                  <button type="submit" class="btn btn-gold btn-sm">Confirm &amp; Get Official Receipt</button>
                   <span id="upi-record-success" style="font-size:0.86rem; font-weight:700; color:var(--success-text);" role="status" aria-live="polite"></span>
                 </div>
               </form>
             </div>
           </div>
 
-          <!-- WhatsApp Group Side Panel -->
-          <aside class="whatsapp-panel" aria-labelledby="wa-group-heading">
-            <div>
-              <span class="hero-panel-label">Community Channel</span>
-              <h3 id="wa-group-heading" style="font-size:1.45rem; margin-bottom:0.5rem;">Official WhatsApp Group</h3>
-              <p style="font-size:0.95rem; margin-bottom:1.1rem;">
-                Join our WhatsApp group for real-time drive updates, weekend volunteer plans from Poonch to global chapters, and community announcements.
-              </p>
+          <!-- Right Side Column: WhatsApp Group + Live Contributions Feed -->
+          <div style="display:grid; gap:1.5rem; align-content:start;">
+            <aside class="whatsapp-panel" aria-labelledby="wa-group-heading">
+              <div>
+                <span class="hero-panel-label">Community Channel</span>
+                <h3 id="wa-group-heading" style="font-size:1.45rem; margin-bottom:0.5rem;">Official WhatsApp Group</h3>
+                <p style="font-size:0.95rem; margin-bottom:1.1rem;">
+                  Join our WhatsApp group for real-time drive updates, weekend volunteer plans from Poonch to global chapters, and community announcements.
+                </p>
 
-              <div id="wa-group-active" style="margin-bottom:1.1rem;">
-                <a id="wa-group-join-link" class="btn btn-gold js-wa-join-btn" href="https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" style="width:100%;">
-                  Join WhatsApp Community Group
-                </a>
-                <div style="display:flex; justify-content:space-between; gap:0.75rem; margin-top:0.85rem; background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.16); border-radius:var(--radius-sm); padding:0.7rem 0.9rem; font-size:0.86rem;">
-                  <span>WhatsApp Members: <strong id="panel-wa-members" style="color:var(--gold-400);">0</strong></span>
-                  <span>Registered Joined: <strong id="panel-members-joined" style="color:var(--gold-400);">0</strong></span>
+                <div id="wa-group-active" style="margin-bottom:1.1rem;">
+                  <a id="wa-group-join-link" class="btn btn-gold js-wa-join-btn" href="https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" style="width:100%;">
+                    Join WhatsApp Community Group
+                  </a>
+                  <div style="display:flex; justify-content:space-between; gap:0.75rem; margin-top:0.85rem; background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.16); border-radius:var(--radius-sm); padding:0.7rem 0.9rem; font-size:0.86rem;">
+                    <span>WhatsApp Members: <strong id="panel-wa-members" style="color:var(--gold-400);">36</strong></span>
+                    <span>Registered Joined: <strong id="panel-members-joined" style="color:var(--gold-400);">0</strong></span>
+                  </div>
+                </div>
+
+                <div id="wa-group-pending" hidden style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:var(--radius-sm); padding:0.9rem; margin-bottom:1.1rem; font-size:0.88rem;">
+                  WhatsApp group invite link not added yet.
                 </div>
               </div>
 
-              <div id="wa-group-pending" hidden style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:var(--radius-sm); padding:0.9rem; margin-bottom:1.1rem; font-size:0.88rem;">
-                WhatsApp group invite link not added yet.
-              </div>
-            </div>
+              <details style="border-top:1px solid rgba(255,255,255,0.16); padding-top:0.85rem;">
+                <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#F3B939;">Coordinator Only: Update WhatsApp Group Info</summary>
+                <form id="wa-config-form" style="margin-top:0.65rem; display:grid; gap:0.55rem;" novalidate>
+                  <div>
+                    <label for="wa-admin-pin" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Coordinator PIN (Required)</label>
+                    <input id="wa-admin-pin" class="form-control" type="password" placeholder="Enter Coordinator PIN" autocomplete="off" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
+                  </div>
+                  <div>
+                    <label for="wa-members-input" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Current WhatsApp Group Members (from Group Info)</label>
+                    <input id="wa-members-input" class="form-control" type="number" min="0" max="1000000" placeholder="e.g. 36" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
+                  </div>
+                  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <input id="wa-group-input" class="form-control" type="url" placeholder="https://chat.whatsapp.com/..." style="flex:1; min-width:170px; font-size:0.88rem; padding:0.5rem 0.75rem;" />
+                    <button type="submit" class="btn btn-gold btn-sm">Save</button>
+                  </div>
+                  <p id="wa-config-msg" style="font-size:0.8rem; margin:0; color:#F3B939;"></p>
+                </form>
+              </details>
+            </aside>
 
-            <details style="border-top:1px solid rgba(255,255,255,0.16); padding-top:0.85rem;">
-              <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#F3B939;">Coordinator Only: Update WhatsApp Group Info</summary>
-              <form id="wa-config-form" style="margin-top:0.65rem; display:grid; gap:0.55rem;" novalidate>
-                <div>
-                  <label for="wa-admin-pin" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Coordinator PIN (Required)</label>
-                  <input id="wa-admin-pin" class="form-control" type="password" placeholder="Enter Coordinator PIN" autocomplete="off" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
-                </div>
-                <div>
-                  <label for="wa-members-input" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Current WhatsApp Group Members (from Group Info)</label>
-                  <input id="wa-members-input" class="form-control" type="number" min="0" max="1000000" placeholder="e.g. 36" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
-                </div>
-                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                  <input id="wa-group-input" class="form-control" type="url" placeholder="https://chat.whatsapp.com/..." style="flex:1; min-width:170px; font-size:0.88rem; padding:0.5rem 0.75rem;" />
-                  <button type="submit" class="btn btn-gold btn-sm">Save</button>
-                </div>
-                <p id="wa-config-msg" style="font-size:0.8rem; margin:0; color:#F3B939;"></p>
-              </form>
-            </details>
-          </aside>
+            <!-- Live Side Panel: Your Contribution + Recent Registered Contributors -->
+            <aside class="card" aria-labelledby="side-contrib-heading">
+              <div class="card-top" style="margin-bottom:0.65rem;">
+                <span class="category-tag">Live Contributions</span>
+                <span class="badge-gold" id="upi-total-badge">0 Recorded</span>
+              </div>
+              <h3 id="side-contrib-heading" style="font-size:1.18rem; margin-bottom:0.5rem;">Your &amp; Recent Contributions</h3>
+              <div id="my-contrib-box" hidden class="success-panel" style="padding:0.9rem; margin-bottom:0.85rem; font-size:0.88rem;"></div>
+              <ul id="upi-recent-list" class="feed-list"></ul>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -432,6 +460,69 @@
       </div>
     </div>
   </footer>
+
+  <!-- Official Ek Umeed Support Receipt Modal -->
+  <div id="receipt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title" hidden>
+    <div class="modal-dialog" style="max-width:540px;">
+      <button class="modal-close" type="button" id="receipt-close-btn" aria-label="Close receipt">&times;</button>
+      <div style="border:2px solid var(--green-800); border-radius:var(--radius-md); padding:1.35rem; background:var(--cream-50);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; border-bottom:2px solid var(--gold-400); padding-bottom:0.85rem; margin-bottom:1rem;">
+          <div style="display:flex; align-items:center; gap:0.65rem;">
+            <img src="assets/logo.svg" alt="Ek Umeed logo" width="42" height="42" />
+            <div>
+              <strong style="font-family:var(--font-display); font-size:1.25rem; color:var(--green-900); display:block;">Ek Umeed</strong>
+              <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Small Contributions, Bigger Smiles.</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge-gold">Support Receipt</span>
+            <div id="receipt-no" style="font-size:0.82rem; font-weight:800; color:var(--green-900); margin-top:0.25rem;">EKU-2026-0001</div>
+          </div>
+        </div>
+
+        <h2 id="receipt-modal-title" style="font-size:1.25rem; margin-bottom:0.35rem;">Thank You for Supporting Ek Umeed!</h2>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0; margin-bottom:1rem;">
+          Humanity Above Everything &bull; District Poonch, J&amp;K to the World
+        </p>
+
+        <div style="display:grid; gap:0.55rem; background:#FFFFFF; border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.95rem; font-size:0.9rem;">
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Contributor:</span>
+            <strong id="receipt-name">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">City:</span>
+            <strong id="receipt-city">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Contribution Amount:</span>
+            <strong id="receipt-amount" style="color:var(--green-800); font-size:1.05rem;">&#8377;0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Cause:</span>
+            <strong id="receipt-cause">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Date &amp; Time:</span>
+            <span id="receipt-date">-</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">UPI Reference:</span>
+            <span id="receipt-ref">Direct UPI</span>
+          </div>
+        </div>
+
+        <p style="font-size:0.78rem; color:var(--text-muted); margin:0.85rem 0 0;">
+          Acknowledged by Co-Founders Aryan Sharma &amp; Chanderpal Singh &bull; Community Support Acknowledgement (Non-80G)
+        </p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem;">
+        <button id="download-receipt-btn" class="btn btn-primary btn-sm" type="button">Download Receipt (PNG)</button>
+        <a id="whatsapp-receipt-btn" class="btn btn-gold btn-sm" href="#" target="_blank" rel="noopener noreferrer">Send Receipt on WhatsApp</a>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

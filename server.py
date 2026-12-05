@@ -197,8 +197,10 @@ def init_db(reset=False):
 
             CREATE TABLE IF NOT EXISTS upi_contributions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                receipt_no TEXT NOT NULL DEFAULT '',
                 name TEXT NOT NULL,
                 city TEXT NOT NULL,
+                phone TEXT DEFAULT '',
                 amount INTEGER NOT NULL,
                 cause_label TEXT NOT NULL,
                 ref_note TEXT DEFAULT '',
@@ -206,6 +208,13 @@ def init_db(reset=False):
             );
             """
         )
+
+        # Safe column migration for existing databases
+        cols = {r[1] for r in cur.execute("PRAGMA table_info(upi_contributions)").fetchall()}
+        if "receipt_no" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN receipt_no TEXT NOT NULL DEFAULT ''")
+        if "phone" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN phone TEXT DEFAULT ''")
 
         existing_causes = cur.execute("SELECT COUNT(*) FROM causes").fetchone()[0]
         if existing_causes == 0:
@@ -232,7 +241,8 @@ def init_db(reset=False):
         cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('upi_name', 'Aryan Sharma - Ek Umeed')")
         cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_group_url', 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2')")
         cur.execute("UPDATE settings SET value = 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2' WHERE key = 'whatsapp_group_url' AND value = ''")
-        cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_members', '0')")
+        cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_members', '36')")
+        cur.execute("UPDATE settings SET value = '36' WHERE key = 'whatsapp_members' AND value = '0'")
         cur.execute("DELETE FROM logs WHERE category = 'Community Channel' AND activity = 'WhatsApp Group Join'")
 
         conn.commit()
@@ -333,14 +343,15 @@ def build_state():
         )
 
         wa_row = conn.execute("SELECT value FROM settings WHERE key = 'whatsapp_members'").fetchone()
-        whatsapp_members = int(wa_row["value"]) if wa_row and str(wa_row["value"]).isdigit() else 0
+        whatsapp_members = int(wa_row["value"]) if wa_row and str(wa_row["value"]).isdigit() else 36
 
         upi_rows = conn.execute(
-            "SELECT id, name, city, amount, cause_label, ref_note, created_at FROM upi_contributions ORDER BY id DESC"
+            "SELECT id, receipt_no, name, city, amount, cause_label, ref_note, created_at FROM upi_contributions ORDER BY id DESC"
         ).fetchall()
         upi_contributions = [
             {
                 "id": r["id"],
+                "receiptNo": r["receipt_no"] or f"EKU-2026-{r['id']:04d}",
                 "name": r["name"],
                 "city": r["city"],
                 "amount": r["amount"],
@@ -670,6 +681,7 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
         if path == "/api/contributions":
             name = str(data.get("name", "")).strip()
             city = str(data.get("city", "")).strip()
+            phone = re.sub(r"[^0-9+]", "", str(data.get("phone", "")).strip())[:16]
             cause_label = str(data.get("causeLabel", "Ek Umeed Community Fund")).strip() or "Ek Umeed Community Fund"
             ref_note = str(data.get("refNote", "")).strip()
             try:
@@ -684,20 +696,36 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             ts = now_str()
             conn = get_conn()
             try:
-                conn.execute(
-                    "INSERT INTO upi_contributions (name, city, amount, cause_label, ref_note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                    (name, city, amount, cause_label, ref_note, ts),
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO upi_contributions (receipt_no, name, city, phone, amount, cause_label, ref_note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("", name, city, phone, amount, cause_label, ref_note, ts),
                 )
-                detail = f"INR {amount:,} for {cause_label}" + (f" (Ref: {ref_note})" if ref_note else "")
-                conn.execute(
+                row_id = cur.lastrowid
+                receipt_no = f"EKU-2026-{row_id:04d}"
+                cur.execute("UPDATE upi_contributions SET receipt_no = ? WHERE id = ?", (receipt_no, row_id))
+                detail = f"{receipt_no} • INR {amount:,} for {cause_label}" + (f" (Ref: {ref_note})" if ref_note else "")
+                cur.execute(
                     "INSERT INTO logs (created_at, category, activity, detail, city, contributor) VALUES (?, ?, ?, ?, ?, ?)",
                     (ts, "UPI Contribution", "Direct UPI Support", detail, city, name),
                 )
+                cfg = get_config(conn)
                 conn.commit()
             finally:
                 conn.close()
 
-            self.send_json(HTTPStatus.CREATED, {"ok": True, "state": build_state()})
+            receipt = {
+                "receiptNo": receipt_no,
+                "name": name,
+                "city": city,
+                "phone": phone,
+                "amount": amount,
+                "causeLabel": cause_label,
+                "refNote": ref_note,
+                "date": ts,
+                "upiId": cfg["upiId"],
+            }
+            self.send_json(HTTPStatus.CREATED, {"ok": True, "receipt": receipt, "state": build_state()})
             return
 
         if path == "/api/reset":
