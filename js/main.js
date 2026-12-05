@@ -911,7 +911,7 @@
     const waMembersInput = document.getElementById('wa-members-input');
     const summary = state.summary || {};
 
-    const waMembers = typeof summary.whatsappMembers === 'number' ? summary.whatsappMembers : 36;
+    const waMembers = typeof summary.whatsappMembers === 'number' ? summary.whatsappMembers : 37;
     const membersJoined = (summary.volunteerCount || 0) + (summary.totalSupporters || 0);
 
     const fWa = document.getElementById('founders-wa-members');
@@ -936,12 +936,30 @@
         if (rawMine) lastMine = JSON.parse(rawMine);
       } catch (e) {}
       if (lastMine && lastMine.name) {
+        const st = lastMine.status || 'pending';
         myContribBox.hidden = false;
-        myContribBox.innerHTML =
-          `<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">` +
-          `<div><strong>Your Contribution:</strong> ${escapeHtml(lastMine.name)} &bull; &#8377;${Number(lastMine.amount).toLocaleString()} (${escapeHtml(lastMine.causeLabel)})</div>` +
-          `<button type="button" class="btn btn-primary btn-sm js-open-my-receipt">My Receipt (${escapeHtml(lastMine.receiptNo || '')})</button>` +
-          `</div>`;
+        if (st === 'verified') {
+          myContribBox.style.background = 'var(--success-bg)';
+          myContribBox.style.borderColor = 'var(--success-border)';
+          myContribBox.style.color = 'var(--success-text)';
+          myContribBox.innerHTML =
+            `<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">` +
+            `<div><strong>&#10003; Verified Contribution:</strong> ${escapeHtml(lastMine.name)} &bull; &#8377;${Number(lastMine.amount).toLocaleString()} (${escapeHtml(lastMine.causeLabel)})</div>` +
+            `<button type="button" class="btn btn-primary btn-sm js-open-my-receipt">My Official Receipt (${escapeHtml(lastMine.receiptNo || '')})</button>` +
+            `</div>`;
+        } else if (st === 'rejected') {
+          myContribBox.style.background = '#FDECEC';
+          myContribBox.style.borderColor = '#E6A2A2';
+          myContribBox.style.color = '#7D1919';
+          myContribBox.innerHTML =
+            `<strong>Not Verified (${escapeHtml(lastMine.receiptNo || '')}):</strong> UTR <code>${escapeHtml(lastMine.refNote || '')}</code> could not be matched in GPay/SBI records.`;
+        } else {
+          myContribBox.style.background = 'var(--gold-100)';
+          myContribBox.style.borderColor = '#ECD189';
+          myContribBox.style.color = '#6E4A00';
+          myContribBox.innerHTML =
+            `<strong>Pending Verification (${escapeHtml(lastMine.receiptNo || '')}):</strong> ${escapeHtml(lastMine.name)} &bull; &#8377;${Number(lastMine.amount).toLocaleString()} (UTR: <code>${escapeHtml(lastMine.refNote || '')}</code>). Your Official Receipt unlocks automatically once verified in GPay/SBI.`;
+        }
       } else {
         myContribBox.hidden = true;
       }
@@ -1226,6 +1244,11 @@
           if (amtEl) amtEl.focus();
           return;
         }
+        if (refVal.length < 6) {
+          if (errEl) errEl.textContent = 'Please enter your UPI Ref / UTR number (at least 6 digits/characters).';
+          if (refEl) refEl.focus();
+          return;
+        }
 
         const submitBtn = upiRecordForm.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
@@ -1240,16 +1263,16 @@
             refNote: refVal
           });
           upiRecordForm.reset();
-          renderActivePage();
-          if (okEl) okEl.textContent = `Receipt ${res.receipt ? res.receipt.receiptNo : ''} generated!`;
-          showToast('Contribution registered & Receipt generated!');
           if (res && res.receipt) {
             try {
               window.localStorage.setItem('ek_umeed_last_contrib', JSON.stringify(res.receipt));
             } catch (err) {}
-            renderActivePage();
-            openReceiptModal(res.receipt);
           }
+          renderActivePage();
+          if (okEl) {
+            okEl.textContent = `Submitted (${res.receipt ? res.receipt.receiptNo : ''})! Pending GPay/SBI verification — your Official Receipt unlocks automatically once approved.`;
+          }
+          showToast('Submitted for payment verification!');
         } catch (err) {
           if (errEl) errEl.textContent = err.message || 'Could not record contribution right now.';
         } finally {
@@ -1321,7 +1344,100 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Real-Time Polling Sync
+     9. Payment Verifier Portal (verify.html)
+     ------------------------------------------------------------------------ */
+  const verifierForm = document.getElementById('verifier-login-form');
+  if (verifierForm && Store) {
+    const verifierPinInput = document.getElementById('verifier-pin-input');
+    const verifierErr = document.getElementById('verifier-error');
+    const verifierWrap = document.getElementById('verifier-queue-wrap');
+    const verifierList = document.getElementById('verifier-list');
+    const verifierBadge = document.getElementById('verifier-pending-badge');
+    const verifierRefreshBtn = document.getElementById('verifier-refresh-btn');
+    let activeVerifyPin = '';
+
+    function renderPendingQueue(pending) {
+      if (verifierWrap) verifierWrap.hidden = false;
+      if (verifierBadge) verifierBadge.textContent = `${pending.length} Pending`;
+      if (!verifierList) return;
+
+      if (!pending.length) {
+        verifierList.innerHTML =
+          '<div class="card" style="text-align:center; padding:2rem;"><h3>All caught up!</h3><p style="margin:0;">No pending UPI claims waiting for verification right now.</p></div>';
+        return;
+      }
+
+      verifierList.innerHTML = pending
+        .map(
+          (p) => `
+            <article class="card">
+              <div class="card-top" style="margin-bottom:0.5rem;">
+                <span class="category-tag">${escapeHtml(p.receiptNo)}</span>
+                <span class="badge-gold">&#8377;${Number(p.amount).toLocaleString()}</span>
+              </div>
+              <h3 style="margin-bottom:0.25rem;">${escapeHtml(p.name)} <span style="font-size:0.9rem; font-weight:600; color:var(--text-muted);">(${escapeHtml(p.city)})</span></h3>
+              <p style="margin:0 0 0.5rem; font-size:0.92rem;">
+                <strong>UTR / Ref No:</strong> <code>${escapeHtml(p.refNote)}</code><br />
+                <strong>Cause:</strong> ${escapeHtml(p.causeLabel)} &bull; <strong>Submitted:</strong> ${escapeHtml(p.date)}
+                ${p.phone ? `<br /><strong>WhatsApp:</strong> ${escapeHtml(p.phone)}` : ''}
+              </p>
+              <div class="card-footer" style="padding-top:0.75rem;">
+                <button type="button" class="btn btn-primary btn-sm js-verify-decision" data-id="${escapeHtml(p.id)}" data-action="approve">&#10003; Approve Payment</button>
+                <button type="button" class="btn btn-outline btn-sm js-verify-decision" data-id="${escapeHtml(p.id)}" data-action="reject" style="border-color:#9B2226; color:#9B2226;">&#10005; Reject</button>
+              </div>
+            </article>
+          `
+        )
+        .join('');
+    }
+
+    async function loadPending() {
+      if (!activeVerifyPin) return;
+      if (verifierErr) verifierErr.textContent = '';
+      try {
+        const res = await Store.getPendingContributions(activeVerifyPin);
+        renderPendingQueue(res.pending || []);
+      } catch (err) {
+        if (verifierWrap) verifierWrap.hidden = true;
+        if (verifierErr) verifierErr.textContent = err.message || 'Invalid Verifier PIN.';
+      }
+    }
+
+    verifierForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      activeVerifyPin = verifierPinInput ? verifierPinInput.value.trim() : '';
+      if (!activeVerifyPin) {
+        if (verifierErr) verifierErr.textContent = 'Please enter your Verifier PIN.';
+        return;
+      }
+      await loadPending();
+    });
+
+    if (verifierRefreshBtn) {
+      verifierRefreshBtn.addEventListener('click', loadPending);
+    }
+
+    if (verifierList) {
+      verifierList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.js-verify-decision');
+        if (!btn) return;
+        const id = Number(btn.getAttribute('data-id'));
+        const action = btn.getAttribute('data-action');
+        btn.disabled = true;
+        try {
+          const res = await Store.decideContribution(id, action, activeVerifyPin);
+          renderPendingQueue(res.pending || []);
+          showToast(action === 'approve' ? 'Payment verified & Official Receipt unlocked!' : 'Claim rejected.');
+        } catch (err) {
+          showToast(err.message || 'Action failed.');
+          btn.disabled = false;
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Real-Time Polling Sync
      ------------------------------------------------------------------------ */
   function renderActivePage() {
     renderHome();
@@ -1332,10 +1448,30 @@
     if (renderTransparencyFn) renderTransparencyFn();
   }
 
+  async function syncMyReceiptStatus() {
+    if (!Store) return;
+    try {
+      const raw = window.localStorage.getItem('ek_umeed_last_contrib');
+      if (!raw) return;
+      const lastMine = JSON.parse(raw);
+      if (lastMine && lastMine.receiptNo && lastMine.status === 'pending') {
+        const st = await Store.getReceiptStatus(lastMine.receiptNo);
+        if (st && st.status && st.status !== lastMine.status) {
+          lastMine.status = st.status;
+          window.localStorage.setItem('ek_umeed_last_contrib', JSON.stringify(lastMine));
+          if (st.status === 'verified') {
+            showToast(`Your contribution (${lastMine.receiptNo}) is now Verified!`);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
   async function initAndPoll() {
     if (!Store) return;
     try {
       await Store.refresh();
+      await syncMyReceiptStatus();
       renderActivePage();
     } catch (err) {
       showToast('Open via http://127.0.0.1:5500 for live database sync.');
@@ -1345,6 +1481,7 @@
       if (document.hidden) return;
       try {
         await Store.refresh();
+        await syncMyReceiptStatus();
         renderActivePage();
       } catch (e) {
         // ignore transient poll errors

@@ -15,8 +15,9 @@
       totalSupporters: 0,
       volunteerHours: 0,
       volunteerCount: 0,
-      whatsappMembers: 36,
+      whatsappMembers: 37,
       upiContributionsCount: 0,
+      pendingContributionsCount: 0,
       upiTotalAmount: 0,
       studyAndHealthKits: 0,
       mealsAndTrees: 0
@@ -30,7 +31,7 @@
       upiId: 'aryansharma309242-2@oksbi',
       upiName: 'Aryan Sharma - Ek Umeed',
       whatsappGroupUrl: 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2',
-      whatsappMembers: 36
+      whatsappMembers: 37
     },
     serverTime: ''
   };
@@ -119,6 +120,28 @@
         body: JSON.stringify(payload)
       });
       return body;
+    },
+
+    async getPendingContributions(verifyPin) {
+      const body = await apiRequest('/api/contributions/pending', {
+        method: 'POST',
+        body: JSON.stringify({ verifyPin })
+      });
+      return body;
+    },
+
+    async decideContribution(id, action, verifyPin) {
+      const body = await apiRequest('/api/contributions/decision', {
+        method: 'POST',
+        body: JSON.stringify({ id, action, verifyPin })
+      });
+      return body;
+    },
+
+    async getReceiptStatus(receiptNo) {
+      const res = await fetch(`/api/receipt-status?no=${encodeURIComponent(receiptNo)}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return res.json();
     },
 
     toggleSavedStory(storyId) {
