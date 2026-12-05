@@ -204,6 +204,7 @@ def init_db(reset=False):
                 amount INTEGER NOT NULL,
                 cause_label TEXT NOT NULL,
                 ref_note TEXT DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'pending',
                 created_at TEXT NOT NULL
             );
             """
@@ -215,6 +216,8 @@ def init_db(reset=False):
             cur.execute("ALTER TABLE upi_contributions ADD COLUMN receipt_no TEXT NOT NULL DEFAULT ''")
         if "phone" not in cols:
             cur.execute("ALTER TABLE upi_contributions ADD COLUMN phone TEXT DEFAULT ''")
+        if "status" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'")
 
         existing_causes = cur.execute("SELECT COUNT(*) FROM causes").fetchone()[0]
         if existing_causes == 0:
@@ -241,8 +244,8 @@ def init_db(reset=False):
         cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('upi_name', 'Aryan Sharma - Ek Umeed')")
         cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_group_url', 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2')")
         cur.execute("UPDATE settings SET value = 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2' WHERE key = 'whatsapp_group_url' AND value = ''")
-        cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_members', '36')")
-        cur.execute("UPDATE settings SET value = '36' WHERE key = 'whatsapp_members' AND value = '0'")
+        cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_members', '37')")
+        cur.execute("UPDATE settings SET value = '37' WHERE key = 'whatsapp_members' AND value IN ('0', '36')")
         cur.execute("DELETE FROM logs WHERE category = 'Community Channel' AND activity = 'WhatsApp Group Join'")
 
         conn.commit()
@@ -343,11 +346,15 @@ def build_state():
         )
 
         wa_row = conn.execute("SELECT value FROM settings WHERE key = 'whatsapp_members'").fetchone()
-        whatsapp_members = int(wa_row["value"]) if wa_row and str(wa_row["value"]).isdigit() else 36
+        whatsapp_members = int(wa_row["value"]) if wa_row and str(wa_row["value"]).isdigit() else 37
 
         upi_rows = conn.execute(
-            "SELECT id, receipt_no, name, city, amount, cause_label, ref_note, created_at FROM upi_contributions ORDER BY id DESC"
+            "SELECT id, receipt_no, name, city, amount, cause_label, ref_note, created_at FROM upi_contributions WHERE status = 'verified' ORDER BY id DESC"
         ).fetchall()
+        pending_count_row = conn.execute(
+            "SELECT COUNT(*) FROM upi_contributions WHERE status = 'pending'"
+        ).fetchone()
+        pending_count = pending_count_row[0] if pending_count_row else 0
         upi_contributions = [
             {
                 "id": r["id"],
@@ -357,6 +364,7 @@ def build_state():
                 "amount": r["amount"],
                 "causeLabel": r["cause_label"],
                 "refNote": r["ref_note"],
+                "status": "verified",
                 "date": r["created_at"],
             }
             for r in upi_rows
@@ -371,6 +379,7 @@ def build_state():
                 "volunteerCount": len(volunteers),
                 "whatsappMembers": whatsapp_members,
                 "upiContributionsCount": len(upi_contributions),
+                "pendingContributionsCount": pending_count,
                 "upiTotalAmount": upi_total_amount,
                 "studyAndHealthKits": study_health_kits,
                 "mealsAndTrees": meals_trees,
@@ -424,12 +433,53 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             return False
         return True
 
+    def verify_payment_pin(self, data):
+        verify_pin = os.environ.get("EK_UMEED_VERIFY_PIN", "").strip()
+        admin_pin = os.environ.get("EK_UMEED_ADMIN_PIN", "").strip()
+        if not verify_pin and not admin_pin:
+            self.send_json(
+                HTTPStatus.FORBIDDEN,
+                {"error": "Payment verifier PIN is not set. Add EK_UMEED_VERIFY_PIN in Render Environment settings."},
+            )
+            return False
+        provided = str((data or {}).get("verifyPin") or self.headers.get("X-Verify-Pin") or "").strip()
+        if not provided:
+            self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Enter your Verifier PIN."})
+            return False
+        ok = (verify_pin and hmac.compare_digest(provided, verify_pin)) or (
+            admin_pin and hmac.compare_digest(provided, admin_pin)
+        )
+        if not ok:
+            self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Invalid Verifier PIN."})
+            return False
+        return True
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
 
         if path == "/api/state":
             self.send_json(HTTPStatus.OK, build_state())
+            return
+
+        if path == "/api/receipt-status":
+            qs = parse_qs(parsed.query)
+            receipt_no = (qs.get("no", [""])[0] or "").strip()
+            if not receipt_no:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Missing receipt number"})
+                return
+            conn = get_conn()
+            try:
+                row = conn.execute(
+                    "SELECT receipt_no, status FROM upi_contributions WHERE receipt_no = ?",
+                    (receipt_no,),
+                ).fetchone()
+            finally:
+                conn.close()
+            if not row:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "Receipt not found"})
+                return
+            self.send_json(HTTPStatus.OK, {"receiptNo": row["receipt_no"], "status": row["status"]})
             return
 
         if path == "/api/qr":
@@ -692,23 +742,21 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             if len(name) < 2 or len(city) < 2 or amount < 1 or amount > 10000000:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter your name, city, and a valid amount (INR 1 or more)."})
                 return
+            if len(ref_note) < 6:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter your UPI Ref / UTR number (at least 6 digits/characters from GPay/PhonePe)."})
+                return
 
             ts = now_str()
             conn = get_conn()
             try:
                 cur = conn.cursor()
                 cur.execute(
-                    "INSERT INTO upi_contributions (receipt_no, name, city, phone, amount, cause_label, ref_note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO upi_contributions (receipt_no, name, city, phone, amount, cause_label, ref_note, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
                     ("", name, city, phone, amount, cause_label, ref_note, ts),
                 )
                 row_id = cur.lastrowid
                 receipt_no = f"EKU-2026-{row_id:04d}"
                 cur.execute("UPDATE upi_contributions SET receipt_no = ? WHERE id = ?", (receipt_no, row_id))
-                detail = f"{receipt_no} • INR {amount:,} for {cause_label}" + (f" (Ref: {ref_note})" if ref_note else "")
-                cur.execute(
-                    "INSERT INTO logs (created_at, category, activity, detail, city, contributor) VALUES (?, ?, ?, ?, ?, ?)",
-                    (ts, "UPI Contribution", "Direct UPI Support", detail, city, name),
-                )
                 cfg = get_config(conn)
                 conn.commit()
             finally:
@@ -722,10 +770,99 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
                 "amount": amount,
                 "causeLabel": cause_label,
                 "refNote": ref_note,
+                "status": "pending",
                 "date": ts,
                 "upiId": cfg["upiId"],
             }
             self.send_json(HTTPStatus.CREATED, {"ok": True, "receipt": receipt, "state": build_state()})
+            return
+
+        if path == "/api/contributions/pending":
+            if not self.verify_payment_pin(data):
+                return
+            conn = get_conn()
+            try:
+                rows = conn.execute(
+                    "SELECT id, receipt_no, name, city, phone, amount, cause_label, ref_note, status, created_at FROM upi_contributions WHERE status = 'pending' ORDER BY id DESC"
+                ).fetchall()
+                pending = [
+                    {
+                        "id": r["id"],
+                        "receiptNo": r["receipt_no"] or f"EKU-2026-{r['id']:04d}",
+                        "name": r["name"],
+                        "city": r["city"],
+                        "phone": r["phone"],
+                        "amount": r["amount"],
+                        "causeLabel": r["cause_label"],
+                        "refNote": r["ref_note"],
+                        "status": r["status"],
+                        "date": r["created_at"],
+                    }
+                    for r in rows
+                ]
+            finally:
+                conn.close()
+            self.send_json(HTTPStatus.OK, {"ok": True, "pending": pending, "state": build_state()})
+            return
+
+        if path == "/api/contributions/decision":
+            if not self.verify_payment_pin(data):
+                return
+            action = str(data.get("action", "")).strip()
+            try:
+                row_id = int(data.get("id", 0))
+            except (TypeError, ValueError):
+                row_id = 0
+
+            if action not in ("approve", "reject") or row_id <= 0:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid decision request."})
+                return
+
+            conn = get_conn()
+            try:
+                row = conn.execute(
+                    "SELECT id, receipt_no, name, city, amount, cause_label, ref_note, status FROM upi_contributions WHERE id = ?",
+                    (row_id,),
+                ).fetchone()
+                if not row:
+                    self.send_json(HTTPStatus.NOT_FOUND, {"error": "Contribution record not found."})
+                    return
+
+                new_status = "verified" if action == "approve" else "rejected"
+                conn.execute("UPDATE upi_contributions SET status = ? WHERE id = ?", (new_status, row_id))
+
+                if new_status == "verified" and row["status"] != "verified":
+                    ts = now_str()
+                    rno = row["receipt_no"] or f"EKU-2026-{row['id']:04d}"
+                    detail = f"{rno} • INR {row['amount']:,} for {row['cause_label']} (UTR: {row['ref_note']})"
+                    conn.execute(
+                        "INSERT INTO logs (created_at, category, activity, detail, city, contributor) VALUES (?, ?, ?, ?, ?, ?)",
+                        (ts, "UPI Contribution", "Verified UPI Support", detail, row["city"], row["name"]),
+                    )
+                conn.commit()
+
+                pending_rows = conn.execute(
+                    "SELECT id, receipt_no, name, city, phone, amount, cause_label, ref_note, status, created_at FROM upi_contributions WHERE status = 'pending' ORDER BY id DESC"
+                ).fetchall()
+                pending = [
+                    {
+                        "id": r["id"],
+                        "receiptNo": r["receipt_no"] or f"EKU-2026-{r['id']:04d}",
+                        "name": r["name"],
+                        "city": r["city"],
+                        "phone": r["phone"],
+                        "amount": r["amount"],
+                        "causeLabel": r["cause_label"],
+                        "refNote": r["ref_note"],
+                        "status": r["status"],
+                        "date": r["created_at"],
+                    }
+                    for r in pending_rows
+                ]
+            finally:
+                conn.close()
+
+            self.send_json(HTTPStatus.OK, {"ok": True, "pending": pending, "state": build_state()})
             return
 
         if path == "/api/reset":

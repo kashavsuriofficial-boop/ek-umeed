@@ -215,7 +215,7 @@
               <div class="founders-live-stats" aria-label="Live anonymous community counts">
                 <div class="live-stat-pill">
                   <span class="live-dot" aria-hidden="true"></span>
-                  <span>WhatsApp Group Members: <strong id="founders-wa-members">36</strong></span>
+                  <span>WhatsApp Group Members: <strong id="founders-wa-members">37</strong></span>
                 </div>
                 <div class="live-stat-pill">
                   <span>Registered Joined: <strong id="founders-members-joined">0</strong></span>
@@ -315,7 +315,7 @@
             <!-- Confirm UPI Contribution so it appears in Registered Joined & Transparency Ledger -->
             <div style="grid-column:1/-1; border-top:1px solid var(--border); padding-top:1.1rem; margin-top:0.25rem;">
               <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 0.65rem;">
-                <strong>Paid via UPI?</strong> Register your contribution below so it updates <em>Registered Joined</em> and the <em>Transparency Ledger</em> live (UPI apps do not notify websites automatically):
+                <strong>Paid via UPI?</strong> Submit your 12-digit UTR / Ref below. Once Aryan verifies it in GPay/SBI, your <em>Official Verified Receipt</em> unlocks automatically on the side:
               </p>
               <form id="upi-record-form" class="form-grid" novalidate>
                 <div class="form-grid form-grid-2">
@@ -346,8 +346,8 @@
                 </div>
                 <div class="form-grid form-grid-2">
                   <div class="form-group">
-                    <label for="upi-contrib-ref">UPI Ref / UTR Last 4 Digits (Optional)</label>
-                    <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 4821" maxlength="24" />
+                    <label for="upi-contrib-ref">UPI Ref / UTR Number (Required) *</label>
+                    <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 434012345678 (6+ digits)" maxlength="30" required />
                   </div>
                   <div class="form-group">
                     <label for="upi-contrib-phone">WhatsApp Number for Receipt (Optional)</label>
@@ -356,7 +356,7 @@
                 </div>
                 <p id="upi-record-error" class="form-error" role="alert" style="margin:0;"></p>
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
-                  <button type="submit" class="btn btn-gold btn-sm">Confirm &amp; Get Official Receipt</button>
+                  <button type="submit" class="btn btn-gold btn-sm">Submit for Verification &amp; Receipt</button>
                   <span id="upi-record-success" style="font-size:0.86rem; font-weight:700; color:var(--success-text);" role="status" aria-live="polite"></span>
                 </div>
               </form>
@@ -378,7 +378,7 @@
                     Join WhatsApp Community Group
                   </a>
                   <div style="display:flex; justify-content:space-between; gap:0.75rem; margin-top:0.85rem; background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.16); border-radius:var(--radius-sm); padding:0.7rem 0.9rem; font-size:0.86rem;">
-                    <span>WhatsApp Members: <strong id="panel-wa-members" style="color:var(--gold-400);">36</strong></span>
+                    <span>WhatsApp Members: <strong id="panel-wa-members" style="color:var(--gold-400);">37</strong></span>
                     <span>Registered Joined: <strong id="panel-members-joined" style="color:var(--gold-400);">0</strong></span>
                   </div>
                 </div>

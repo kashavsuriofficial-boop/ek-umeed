@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Verifier Portal — Ek Umeed</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.svg" alt="Ek Umeed logo" width="44" height="44" />
+        <span class="brand-text">
+          <span class="brand-name">Ek Umeed</span>
+          <span class="brand-tagline">Payment Verifier Portal</span>
+        </span>
+      </a>
+
+      <a class="btn btn-outline btn-sm" href="index.html">Back to Website</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">GPay / SBI Reconciliation</span>
+        <h1>UPI Payment Verification</h1>
+        <p>
+          Verify incoming UPI contributions against GPay / SBI (`aryansharma309242-2@oksbi`) using your Verifier PIN. Only approved payments unlock Official Receipts and appear publicly.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" style="max-width:780px;">
+        <div class="form-card" style="margin-bottom:2rem;">
+          <h2 style="font-size:1.35rem; margin-bottom:0.4rem;">Unlock Verification Queue</h2>
+          <p style="color:var(--text-muted); font-size:0.93rem; margin-bottom:1.1rem;">
+            Enter your Verifier PIN (`EK_UMEED_VERIFY_PIN`) to view pending UPI claims and approve or reject them.
+          </p>
+
+          <form id="verifier-login-form" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;" novalidate>
+            <div class="form-group" style="flex:1; min-width:220px;">
+              <label for="verifier-pin-input">Verifier PIN *</label>
+              <input id="verifier-pin-input" class="form-control" type="password" placeholder="Enter Verifier PIN" autocomplete="off" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Load Pending Payments</button>
+          </form>
+          <p id="verifier-error" class="form-error" role="alert" style="margin:0.55rem 0 0;"></p>
+        </div>
+
+        <div id="verifier-queue-wrap" hidden>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <h2 style="margin:0; font-size:1.35rem;">Pending UPI Claims <span id="verifier-pending-badge" class="badge-gold" style="vertical-align:middle; margin-left:0.4rem;">0 Pending</span></h2>
+            <button id="verifier-refresh-btn" class="btn btn-outline btn-sm" type="button">Refresh Queue</button>
+          </div>
+          <div id="verifier-list" style="display:grid; gap:1rem;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
