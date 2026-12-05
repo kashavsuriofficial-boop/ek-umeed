@@ -129,6 +129,7 @@ def init_db(reset=False):
                 """
                 DROP TABLE IF EXISTS pledges;
                 DROP TABLE IF EXISTS volunteers;
+                DROP TABLE IF EXISTS upi_contributions;
                 DROP TABLE IF EXISTS logs;
                 DROP TABLE IF EXISTS causes;
                 DROP TABLE IF EXISTS story_stats;
@@ -191,6 +192,16 @@ def init_db(reset=False):
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS upi_contributions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                city TEXT NOT NULL,
+                amount INTEGER NOT NULL,
+                cause_label TEXT NOT NULL,
+                ref_note TEXT DEFAULT '',
+                created_at TEXT NOT NULL
             );
             """
         )
@@ -323,18 +334,38 @@ def build_state():
         wa_row = conn.execute("SELECT value FROM settings WHERE key = 'whatsapp_members'").fetchone()
         whatsapp_members = int(wa_row["value"]) if wa_row and str(wa_row["value"]).isdigit() else 0
 
+        upi_rows = conn.execute(
+            "SELECT id, name, city, amount, cause_label, ref_note, created_at FROM upi_contributions ORDER BY id DESC"
+        ).fetchall()
+        upi_contributions = [
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "city": r["city"],
+                "amount": r["amount"],
+                "causeLabel": r["cause_label"],
+                "refNote": r["ref_note"],
+                "date": r["created_at"],
+            }
+            for r in upi_rows
+        ]
+        upi_total_amount = sum(u["amount"] for u in upi_contributions)
+
         return {
             "summary": {
                 "totalItems": total_items,
-                "totalSupporters": total_supporters,
+                "totalSupporters": total_supporters + len(upi_contributions),
                 "volunteerHours": volunteer_hours,
                 "volunteerCount": len(volunteers),
                 "whatsappMembers": whatsapp_members,
+                "upiContributionsCount": len(upi_contributions),
+                "upiTotalAmount": upi_total_amount,
                 "studyAndHealthKits": study_health_kits,
                 "mealsAndTrees": meals_trees,
             },
             "causes": causes,
             "volunteers": volunteers,
+            "upiContributions": upi_contributions,
             "logs": logs,
             "storyActions": story_actions,
             "config": get_config(conn),
@@ -615,6 +646,39 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
                 conn.close()
 
             self.send_json(HTTPStatus.OK, {"ok": True, "state": build_state()})
+            return
+
+        if path == "/api/contributions":
+            name = str(data.get("name", "")).strip()
+            city = str(data.get("city", "")).strip()
+            cause_label = str(data.get("causeLabel", "Ek Umeed Community Fund")).strip() or "Ek Umeed Community Fund"
+            ref_note = str(data.get("refNote", "")).strip()
+            try:
+                amount = int(data.get("amount", 0))
+            except (TypeError, ValueError):
+                amount = 0
+
+            if len(name) < 2 or len(city) < 2 or amount < 1 or amount > 10000000:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter your name, city, and a valid amount (INR 1 or more)."})
+                return
+
+            ts = now_str()
+            conn = get_conn()
+            try:
+                conn.execute(
+                    "INSERT INTO upi_contributions (name, city, amount, cause_label, ref_note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                    (name, city, amount, cause_label, ref_note, ts),
+                )
+                detail = f"INR {amount:,} for {cause_label}" + (f" (Ref: {ref_note})" if ref_note else "")
+                conn.execute(
+                    "INSERT INTO logs (created_at, category, activity, detail, city, contributor) VALUES (?, ?, ?, ?, ?, ?)",
+                    (ts, "UPI Contribution", "Direct UPI Support", detail, city, name),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            self.send_json(HTTPStatus.CREATED, {"ok": True, "state": build_state()})
             return
 
         if path == "/api/reset":

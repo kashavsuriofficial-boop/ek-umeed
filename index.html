@@ -302,6 +302,50 @@
                 <button id="copy-upi-btn" class="btn btn-outline btn-sm" type="button">Copy UPI ID</button>
               </div>
             </div>
+
+            <!-- Confirm UPI Contribution so it appears in Registered Joined & Transparency Ledger -->
+            <div style="grid-column:1/-1; border-top:1px solid var(--border); padding-top:1.1rem; margin-top:0.25rem;">
+              <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 0.65rem;">
+                <strong>Paid via UPI?</strong> Register your contribution below so it updates <em>Registered Joined</em> and the <em>Transparency Ledger</em> live (UPI apps do not notify websites automatically):
+              </p>
+              <form id="upi-record-form" class="form-grid" novalidate>
+                <div class="form-grid form-grid-2">
+                  <div class="form-group">
+                    <label for="upi-contrib-name">Your Name *</label>
+                    <input id="upi-contrib-name" class="form-control" type="text" placeholder="e.g., Rohit Sharma" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="upi-contrib-city">City *</label>
+                    <input id="upi-contrib-city" class="form-control" type="text" placeholder="e.g., Poonch" required />
+                  </div>
+                </div>
+                <div class="form-grid form-grid-2">
+                  <div class="form-group">
+                    <label for="upi-contrib-amt">Amount Contributed (&#8377;) *</label>
+                    <input id="upi-contrib-amt" class="form-control" type="number" min="1" placeholder="e.g., 100" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="upi-contrib-cause">Cause Supported</label>
+                    <select id="upi-contrib-cause" class="form-control">
+                      <option value="Ek Umeed Community Fund">Ek Umeed Community Fund</option>
+                      <option value="Education &amp; Study Kits">Education &amp; Study Kits</option>
+                      <option value="Health &amp; Hygiene Support">Health &amp; Hygiene Support</option>
+                      <option value="Food Assistance">Food Assistance</option>
+                      <option value="Environmental Care">Environmental Care</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="upi-contrib-ref">UPI Ref / UTR Last 4 Digits (Optional)</label>
+                  <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 4821" maxlength="24" />
+                </div>
+                <p id="upi-record-error" class="form-error" role="alert" style="margin:0;"></p>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
+                  <button type="submit" class="btn btn-gold btn-sm">Confirm &amp; Register Contribution</button>
+                  <span id="upi-record-success" style="font-size:0.86rem; font-weight:700; color:var(--success-text);" role="status" aria-live="polite"></span>
+                </div>
+              </form>
+            </div>
           </div>
 
           <!-- WhatsApp Group Side Panel -->
