@@ -5,14 +5,17 @@ Serves static site files, real-time SQLite APIs, live UPI QR SVGs, and CSV data 
 """
 
 import csv
+import hashlib
 import hmac
 import io
 import json
 import os
 import re
+import secrets
+import smtplib
 import sqlite3
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
@@ -21,7 +24,7 @@ from qr_svg import qr_to_svg
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "ek_umeed.db")
+DB_PATH = os.environ.get("EK_UMEED_DB_PATH", os.path.join(DATA_DIR, "ek_umeed.db"))
 
 SEED_CAUSES = [
     (
@@ -110,8 +113,42 @@ SEED_STORIES = [
 ]
 
 
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def now_ist():
+    return datetime.now(IST)
+
+
 def now_str():
-    return datetime.now().strftime("%Y-%m-%d %H:%M")
+    return now_ist().strftime("%d %b %Y, %I:%M %p IST")
+
+
+def now_month_key():
+    return now_ist().strftime("%Y-%m")
+
+
+def parse_month_key(explicit_month="", date_text=""):
+    em = str(explicit_month or "").strip()
+    if re.match(r"^\d{4}-\d{2}$", em):
+        return em
+    txt = str(date_text or "").strip()
+    m = re.match(r"^(\d{4}-\d{2})-\d{2}", txt)
+    if m:
+        return m.group(1)
+    for fmt in ("%d %b %Y, %I:%M %p IST", "%d %b %Y, %I:%M %p"):
+        try:
+            return datetime.strptime(txt, fmt).strftime("%Y-%m")
+        except ValueError:
+            pass
+    return now_month_key()
+
+
+def format_month_label(month_key):
+    try:
+        return datetime.strptime(month_key + "-01", "%Y-%m-%d").strftime("%B %Y")
+    except ValueError:
+        return month_key
 
 
 def get_conn():
@@ -168,10 +205,12 @@ def init_db(reset=False):
             CREATE TABLE IF NOT EXISTS volunteers (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
+                phone TEXT DEFAULT '',
                 email TEXT NOT NULL,
                 city TEXT NOT NULL,
                 help_method TEXT NOT NULL,
                 note TEXT DEFAULT '',
+                month_key TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL
             );
 
@@ -201,23 +240,47 @@ def init_db(reset=False):
                 name TEXT NOT NULL,
                 city TEXT NOT NULL,
                 phone TEXT DEFAULT '',
+                email TEXT DEFAULT '',
                 amount INTEGER NOT NULL,
                 cause_label TEXT NOT NULL,
                 ref_note TEXT DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'pending',
+                private_token TEXT NOT NULL DEFAULT '',
+                otp_hash TEXT DEFAULT '',
+                otp_attempts INTEGER NOT NULL DEFAULT 0,
+                verified_at TEXT DEFAULT '',
+                month_key TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL
             );
             """
         )
 
         # Safe column migration for existing databases
+        vcols = {r[1] for r in cur.execute("PRAGMA table_info(volunteers)").fetchall()}
+        if "phone" not in vcols:
+            cur.execute("ALTER TABLE volunteers ADD COLUMN phone TEXT DEFAULT ''")
+        if "month_key" not in vcols:
+            cur.execute("ALTER TABLE volunteers ADD COLUMN month_key TEXT NOT NULL DEFAULT ''")
+
         cols = {r[1] for r in cur.execute("PRAGMA table_info(upi_contributions)").fetchall()}
         if "receipt_no" not in cols:
             cur.execute("ALTER TABLE upi_contributions ADD COLUMN receipt_no TEXT NOT NULL DEFAULT ''")
         if "phone" not in cols:
             cur.execute("ALTER TABLE upi_contributions ADD COLUMN phone TEXT DEFAULT ''")
+        if "email" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN email TEXT DEFAULT ''")
         if "status" not in cols:
             cur.execute("ALTER TABLE upi_contributions ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'")
+        if "private_token" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN private_token TEXT NOT NULL DEFAULT ''")
+        if "otp_hash" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN otp_hash TEXT DEFAULT ''")
+        if "otp_attempts" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN otp_attempts INTEGER NOT NULL DEFAULT 0")
+        if "verified_at" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN verified_at TEXT DEFAULT ''")
+        if "month_key" not in cols:
+            cur.execute("ALTER TABLE upi_contributions ADD COLUMN month_key TEXT NOT NULL DEFAULT ''")
 
         existing_causes = cur.execute("SELECT COUNT(*) FROM causes").fetchone()[0]
         if existing_causes == 0:
@@ -246,7 +309,8 @@ def init_db(reset=False):
         cur.execute("UPDATE settings SET value = 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2' WHERE key = 'whatsapp_group_url' AND value = ''")
         cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('whatsapp_members', '37')")
         cur.execute("UPDATE settings SET value = '37' WHERE key = 'whatsapp_members' AND value IN ('0', '36')")
-        cur.execute("DELETE FROM logs WHERE category = 'Community Channel' AND activity = 'WhatsApp Group Join'")
+        # Privacy: scrub personal volunteer & donor entries from public logs
+        cur.execute("DELETE FROM logs WHERE category IN ('Community Channel', 'UPI Contribution', 'Volunteer Network')")
 
         conn.commit()
     finally:
@@ -296,20 +360,8 @@ def build_state():
             for r in causes_rows
         ]
 
-        volunteers_rows = conn.execute(
-            "SELECT id, name, city, help_method, note, created_at FROM volunteers ORDER BY id DESC"
-        ).fetchall()
-        volunteers = [
-            {
-                "id": r["id"],
-                "name": r["name"],
-                "city": r["city"],
-                "helpMethod": r["help_method"],
-                "note": r["note"],
-                "date": r["created_at"],
-            }
-            for r in volunteers_rows
-        ]
+        volunteer_count_row = conn.execute("SELECT COUNT(*) FROM volunteers").fetchone()
+        volunteer_count = volunteer_count_row[0] if volunteer_count_row else 0
 
         logs_rows = conn.execute(
             "SELECT id, created_at, category, activity, detail, city, contributor FROM logs ORDER BY id DESC"
@@ -334,7 +386,7 @@ def build_state():
             "SELECT COALESCE(SUM(CASE WHEN pledge_type = 'Volunteer Hours' THEN quantity ELSE 1 END), 0) AS hrs FROM pledges"
         ).fetchone()
         pledge_hours = pledge_hours_row["hrs"] if pledge_hours_row else 0
-        volunteer_hours = pledge_hours + (len(volunteers) * 2)
+        volunteer_hours = pledge_hours + (volunteer_count * 2)
 
         total_items = sum(c["current"] for c in causes)
         total_supporters = sum(c["supporters"] for c in causes)
@@ -348,45 +400,35 @@ def build_state():
         wa_row = conn.execute("SELECT value FROM settings WHERE key = 'whatsapp_members'").fetchone()
         whatsapp_members = int(wa_row["value"]) if wa_row and str(wa_row["value"]).isdigit() else 37
 
-        upi_rows = conn.execute(
-            "SELECT id, receipt_no, name, city, amount, cause_label, ref_note, created_at FROM upi_contributions WHERE status = 'verified' ORDER BY id DESC"
-        ).fetchall()
+        registered_upi_row = conn.execute(
+            "SELECT COUNT(*) FROM upi_contributions WHERE status != 'rejected'"
+        ).fetchone()
+        registered_upi_count = registered_upi_row[0] if registered_upi_row else 0
+        verified_count_row = conn.execute(
+            "SELECT COUNT(*) FROM upi_contributions WHERE status = 'verified'"
+        ).fetchone()
+        verified_upi_count = verified_count_row[0] if verified_count_row else 0
         pending_count_row = conn.execute(
             "SELECT COUNT(*) FROM upi_contributions WHERE status = 'pending'"
         ).fetchone()
         pending_count = pending_count_row[0] if pending_count_row else 0
-        upi_contributions = [
-            {
-                "id": r["id"],
-                "receiptNo": r["receipt_no"] or f"EKU-2026-{r['id']:04d}",
-                "name": r["name"],
-                "city": r["city"],
-                "amount": r["amount"],
-                "causeLabel": r["cause_label"],
-                "refNote": r["ref_note"],
-                "status": "verified",
-                "date": r["created_at"],
-            }
-            for r in upi_rows
-        ]
-        upi_total_amount = sum(u["amount"] for u in upi_contributions)
 
+        # Privacy: public state returns ONLY aggregate counts — zero individual donor or volunteer details.
         return {
             "summary": {
                 "totalItems": total_items,
-                "totalSupporters": total_supporters + len(upi_contributions),
+                "totalSupporters": total_supporters + verified_upi_count,
                 "volunteerHours": volunteer_hours,
-                "volunteerCount": len(volunteers),
+                "volunteerCount": volunteer_count,
                 "whatsappMembers": whatsapp_members,
-                "upiContributionsCount": len(upi_contributions),
+                "upiRegisteredCount": registered_upi_count,
+                "upiContributionsCount": verified_upi_count,
                 "pendingContributionsCount": pending_count,
-                "upiTotalAmount": upi_total_amount,
                 "studyAndHealthKits": study_health_kits,
                 "mealsAndTrees": meals_trees,
             },
             "causes": causes,
-            "volunteers": volunteers,
-            "upiContributions": upi_contributions,
+            "volunteers": [],
             "logs": logs,
             "storyActions": story_actions,
             "config": get_config(conn),
@@ -394,6 +436,116 @@ def build_state():
         }
     finally:
         conn.close()
+
+
+def serialize_admin_contrib(r):
+    rno = r["receipt_no"] or f"EKU-2026-{r['id']:04d}"
+    verified_at = r["verified_at"] or ""
+    effective_date = verified_at if r["status"] == "verified" and verified_at else r["created_at"]
+    mkey = parse_month_key(r["month_key"], effective_date)
+    return {
+        "id": r["id"],
+        "receiptNo": rno,
+        "name": r["name"],
+        "city": r["city"],
+        "phone": r["phone"] or "",
+        "email": r["email"] or "",
+        "amount": r["amount"],
+        "causeLabel": r["cause_label"],
+        "refNote": r["ref_note"],
+        "status": r["status"],
+        "submittedAt": r["created_at"],
+        "verifiedAt": verified_at,
+        "date": effective_date,
+        "monthKey": mkey,
+    }
+
+
+def serialize_admin_volunteer(r):
+    mkey = parse_month_key(r["month_key"] if "month_key" in r.keys() else "", r["created_at"])
+    return {
+        "id": r["id"],
+        "name": r["name"],
+        "phone": r["phone"] if "phone" in r.keys() else "",
+        "email": r["email"],
+        "city": r["city"],
+        "helpMethod": r["help_method"],
+        "note": r["note"] or "",
+        "date": r["created_at"],
+        "monthKey": mkey,
+    }
+
+
+def build_admin_dashboard_data(conn, month_filter=""):
+    all_contribs = conn.execute("SELECT * FROM upi_contributions ORDER BY id DESC").fetchall()
+    all_vols = conn.execute("SELECT * FROM volunteers ORDER BY id DESC").fetchall()
+
+    month_map = {}
+
+    def ensure_month(mk):
+        if mk not in month_map:
+            month_map[mk] = {
+                "monthKey": mk,
+                "monthLabel": format_month_label(mk),
+                "verifiedPaymentsCount": 0,
+                "verifiedAmount": 0,
+                "pendingPaymentsCount": 0,
+                "volunteersCount": 0,
+            }
+        return month_map[mk]
+
+    pending = []
+    verified_all = []
+    rejected_count = 0
+
+    for r in all_contribs:
+        item = serialize_admin_contrib(r)
+        bucket = ensure_month(item["monthKey"])
+        if r["status"] == "verified":
+            bucket["verifiedPaymentsCount"] += 1
+            bucket["verifiedAmount"] += int(r["amount"] or 0)
+            verified_all.append(item)
+        elif r["status"] == "pending":
+            bucket["pendingPaymentsCount"] += 1
+            pending.append(item)
+        else:
+            rejected_count += 1
+
+    vols_all = []
+    for v in all_vols:
+        v_item = serialize_admin_volunteer(v)
+        ensure_month(v_item["monthKey"])["volunteersCount"] += 1
+        vols_all.append(v_item)
+
+    mf = str(month_filter or "").strip()
+    if mf and mf != "all":
+        verified_filtered = [x for x in verified_all if x["monthKey"] == mf]
+        vols_filtered = [x for x in vols_all if x["monthKey"] == mf]
+    else:
+        verified_filtered = verified_all
+        vols_filtered = vols_all
+
+    # Chronological Jan -> Feb -> Mar order
+    monthly_stats = [month_map[k] for k in sorted(month_map.keys())]
+    filtered_amount = sum(int(x["amount"] or 0) for x in verified_filtered)
+
+    return {
+        "pending": pending,
+        "verified": verified_filtered,
+        "volunteers": vols_filtered,
+        "monthlyStats": monthly_stats,
+        "adminSummary": {
+            "filteredMonth": mf or "all",
+            "pendingCount": len(pending),
+            "verifiedCount": len(verified_filtered),
+            "rejectedCount": rejected_count,
+            "totalVerifiedAmount": filtered_amount,
+            "volunteerCount": len(vols_filtered),
+            "totalVolunteersAllTime": len(vols_all),
+        },
+        "whatsappGroupUrl": get_config(conn).get("whatsappGroupUrl", ""),
+        "serverTime": now_str(),
+    }
 
 
 class EkUmeedHandler(SimpleHTTPRequestHandler):
@@ -675,6 +827,9 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/volunteers":
             name = str(data.get("name", "")).strip()
+            phone_in = str(data.get("phone", "")).strip()
+            phone = re.sub(r"[^0-9+]", "", phone_in)[:16]
+            digits = re.sub(r"\D", "", phone)
             email = str(data.get("email", "")).strip()
             city = str(data.get("city", "")).strip()
             help_method = str(data.get("helpMethod", "")).strip()
@@ -683,24 +838,37 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             if len(name) < 2 or not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email) or len(city) < 2 or not help_method:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter valid name, email, city, and help method."})
                 return
+            if len(digits) < 10:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter a valid 10-digit WhatsApp / mobile number."})
+                return
 
             ts = now_str()
+            mkey = now_month_key()
             conn = get_conn()
             try:
                 conn.execute(
-                    "INSERT INTO volunteers (name, email, city, help_method, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                    (name, email, city, help_method, note, ts),
-                )
-                detail = help_method + (f" — {note}" if note else "")
-                conn.execute(
-                    "INSERT INTO logs (created_at, category, activity, detail, city, contributor) VALUES (?, ?, ?, ?, ?, ?)",
-                    (ts, "Volunteer Network", "Volunteer Registration", detail, city, name),
+                    "INSERT INTO volunteers (name, phone, email, city, help_method, note, month_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (name, phone, email, city, help_method, note, mkey, ts),
                 )
                 conn.commit()
+                wa_group_url = get_config(conn).get("whatsappGroupUrl", "")
             finally:
                 conn.close()
 
-            self.send_json(HTTPStatus.CREATED, {"ok": True, "state": build_state()})
+            self.send_json(
+                HTTPStatus.CREATED,
+                {
+                    "ok": True,
+                    "volunteer": {
+                        "name": name,
+                        "city": city,
+                        "helpMethod": help_method,
+                        "date": ts,
+                        "whatsappGroupUrl": wa_group_url,
+                    },
+                    "state": build_state(),
+                },
+            )
             return
 
         if path == "/api/stories/action":
@@ -731,7 +899,11 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
         if path == "/api/contributions":
             name = str(data.get("name", "")).strip()
             city = str(data.get("city", "")).strip()
-            phone = re.sub(r"[^0-9+]", "", str(data.get("phone", "")).strip())[:16]
+            want_receipt = bool(data.get("wantReceipt", False))
+            phone_in = str(data.get("phone", "")).strip()
+            phone = re.sub(r"[^0-9+]", "", phone_in)[:16]
+            digits = re.sub(r"\D", "", phone)
+
             cause_label = str(data.get("causeLabel", "Ek Umeed Community Fund")).strip() or "Ek Umeed Community Fund"
             ref_note = str(data.get("refNote", "")).strip()
             try:
@@ -745,70 +917,59 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             if len(ref_note) < 6:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter your UPI Ref / UTR number (at least 6 digits/characters from GPay/PhonePe)."})
                 return
+            if want_receipt and len(digits) < 10:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter a valid 10-digit WhatsApp mobile number to receive your payment receipt."})
+                return
 
             ts = now_str()
+            mkey = now_month_key()
+            yr = now_ist().year
+            clean_phone = phone if len(digits) >= 10 else ""
             conn = get_conn()
             try:
                 cur = conn.cursor()
                 cur.execute(
-                    "INSERT INTO upi_contributions (receipt_no, name, city, phone, amount, cause_label, ref_note, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
-                    ("", name, city, phone, amount, cause_label, ref_note, ts),
+                    """
+                    INSERT INTO upi_contributions (
+                        receipt_no, name, city, phone, email, amount, cause_label,
+                        ref_note, status, private_token, otp_hash, otp_attempts, verified_at, month_key, created_at
+                    ) VALUES (?, ?, ?, ?, '', ?, ?, ?, 'pending', '', '', 0, '', ?, ?)
+                    """,
+                    ("", name, city, clean_phone, amount, cause_label, ref_note, mkey, ts),
                 )
                 row_id = cur.lastrowid
-                receipt_no = f"EKU-2026-{row_id:04d}"
+                receipt_no = f"EKU-{yr}-{row_id:04d}"
                 cur.execute("UPDATE upi_contributions SET receipt_no = ? WHERE id = ?", (receipt_no, row_id))
-                cfg = get_config(conn)
                 conn.commit()
             finally:
                 conn.close()
 
-            receipt = {
+            submission = {
                 "receiptNo": receipt_no,
-                "name": name,
-                "city": city,
-                "phone": phone,
-                "amount": amount,
-                "causeLabel": cause_label,
-                "refNote": ref_note,
                 "status": "pending",
+                "wantReceipt": want_receipt or bool(clean_phone),
                 "date": ts,
-                "upiId": cfg["upiId"],
             }
-            self.send_json(HTTPStatus.CREATED, {"ok": True, "receipt": receipt, "state": build_state()})
+            self.send_json(HTTPStatus.CREATED, {"ok": True, "submission": submission, "state": build_state()})
             return
 
-        if path == "/api/contributions/pending":
+        if path in ("/api/contributions/pending", "/api/admin/dashboard"):
             if not self.verify_payment_pin(data):
                 return
+            month_filter = str(data.get("month", "")).strip()
             conn = get_conn()
             try:
-                rows = conn.execute(
-                    "SELECT id, receipt_no, name, city, phone, amount, cause_label, ref_note, status, created_at FROM upi_contributions WHERE status = 'pending' ORDER BY id DESC"
-                ).fetchall()
-                pending = [
-                    {
-                        "id": r["id"],
-                        "receiptNo": r["receipt_no"] or f"EKU-2026-{r['id']:04d}",
-                        "name": r["name"],
-                        "city": r["city"],
-                        "phone": r["phone"],
-                        "amount": r["amount"],
-                        "causeLabel": r["cause_label"],
-                        "refNote": r["ref_note"],
-                        "status": r["status"],
-                        "date": r["created_at"],
-                    }
-                    for r in rows
-                ]
+                dash = build_admin_dashboard_data(conn, month_filter=month_filter)
             finally:
                 conn.close()
-            self.send_json(HTTPStatus.OK, {"ok": True, "pending": pending, "state": build_state()})
+            self.send_json(HTTPStatus.OK, {"ok": True, **dash, "state": build_state()})
             return
 
         if path == "/api/contributions/decision":
             if not self.verify_payment_pin(data):
                 return
             action = str(data.get("action", "")).strip()
+            month_filter = str(data.get("month", "")).strip()
             try:
                 row_id = int(data.get("id", 0))
             except (TypeError, ValueError):
@@ -818,51 +979,82 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid decision request."})
                 return
 
+            approved_receipt = None
             conn = get_conn()
             try:
-                row = conn.execute(
-                    "SELECT id, receipt_no, name, city, amount, cause_label, ref_note, status FROM upi_contributions WHERE id = ?",
-                    (row_id,),
-                ).fetchone()
+                row = conn.execute("SELECT * FROM upi_contributions WHERE id = ?", (row_id,)).fetchone()
                 if not row:
                     self.send_json(HTTPStatus.NOT_FOUND, {"error": "Contribution record not found."})
                     return
 
-                new_status = "verified" if action == "approve" else "rejected"
-                conn.execute("UPDATE upi_contributions SET status = ? WHERE id = ?", (new_status, row_id))
+                rno = row["receipt_no"] or f"EKU-{now_ist().year}-{row['id']:04d}"
 
-                if new_status == "verified" and row["status"] != "verified":
-                    ts = now_str()
-                    rno = row["receipt_no"] or f"EKU-2026-{row['id']:04d}"
-                    detail = f"{rno} • INR {row['amount']:,} for {row['cause_label']} (UTR: {row['ref_note']})"
+                if action == "approve":
+                    verified_ts = now_str()
+                    verified_mk = now_month_key()
                     conn.execute(
-                        "INSERT INTO logs (created_at, category, activity, detail, city, contributor) VALUES (?, ?, ?, ?, ?, ?)",
-                        (ts, "UPI Contribution", "Verified UPI Support", detail, row["city"], row["name"]),
+                        "UPDATE upi_contributions SET status = 'verified', verified_at = ?, month_key = ? WHERE id = ?",
+                        (verified_ts, verified_mk, row_id),
                     )
-                conn.commit()
-
-                pending_rows = conn.execute(
-                    "SELECT id, receipt_no, name, city, phone, amount, cause_label, ref_note, status, created_at FROM upi_contributions WHERE status = 'pending' ORDER BY id DESC"
-                ).fetchall()
-                pending = [
-                    {
-                        "id": r["id"],
-                        "receiptNo": r["receipt_no"] or f"EKU-2026-{r['id']:04d}",
-                        "name": r["name"],
-                        "city": r["city"],
-                        "phone": r["phone"],
-                        "amount": r["amount"],
-                        "causeLabel": r["cause_label"],
-                        "refNote": r["ref_note"],
-                        "status": r["status"],
-                        "date": r["created_at"],
+                    conn.commit()
+                    approved_receipt = {
+                        "id": row["id"],
+                        "receiptNo": rno,
+                        "name": row["name"],
+                        "city": row["city"],
+                        "phone": row["phone"] or "",
+                        "amount": row["amount"],
+                        "causeLabel": row["cause_label"],
+                        "date": verified_ts,
+                        "submittedAt": row["created_at"],
                     }
-                    for r in pending_rows
-                ]
+                else:
+                    conn.execute("UPDATE upi_contributions SET status = 'rejected' WHERE id = ?", (row_id,))
+                    conn.commit()
+
+                dash = build_admin_dashboard_data(conn, month_filter=month_filter)
             finally:
                 conn.close()
 
-            self.send_json(HTTPStatus.OK, {"ok": True, "pending": pending, "state": build_state()})
+            self.send_json(
+                HTTPStatus.OK,
+                {
+                    "ok": True,
+                    "approvedReceipt": approved_receipt,
+                    **dash,
+                    "state": build_state(),
+                },
+            )
+            return
+
+        if path == "/api/receipt/admin-view":
+            if not self.verify_payment_pin(data):
+                return
+            try:
+                row_id = int(data.get("id", 0))
+            except (TypeError, ValueError):
+                row_id = 0
+            if row_id <= 0:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid receipt ID."})
+                return
+            conn = get_conn()
+            try:
+                row = conn.execute("SELECT * FROM upi_contributions WHERE id = ? AND status = 'verified'", (row_id,)).fetchone()
+                if not row:
+                    self.send_json(HTTPStatus.NOT_FOUND, {"error": "Verified receipt not found."})
+                    return
+                receipt = {
+                    "receiptNo": row["receipt_no"] or f"EKU-{now_ist().year}-{row['id']:04d}",
+                    "name": row["name"],
+                    "city": row["city"],
+                    "phone": row["phone"] or "",
+                    "amount": row["amount"],
+                    "causeLabel": row["cause_label"],
+                    "date": row["verified_at"] or row["created_at"],
+                }
+            finally:
+                conn.close()
+            self.send_json(HTTPStatus.OK, {"ok": True, "receipt": receipt})
             return
 
         if path == "/api/reset":

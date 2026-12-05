@@ -12,14 +12,25 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- 1-Second K Groups Opening Splash Screen -->
+  <!-- 1-Second Cinematic K Groups + 3D Eagle Opening Intro (Once Per Session, Silent) -->
   <div id="k-groups-splash" class="k-splash" aria-hidden="true">
-    <div class="k-splash-inner">
+    <canvas id="k-eagle-canvas" class="k-splash-canvas"></canvas>
+    <div id="k-splash-sweep" class="k-splash-sweep"></div>
+    <div id="k-splash-inner" class="k-splash-inner">
       <img id="k-groups-logo-img" class="k-splash-logo" src="assets/k-groups-logo.jpg" alt="K Groups" width="148" height="148" />
-      <span class="k-splash-title">K Groups</span>
+      <span id="k-splash-title" class="k-splash-title">K Groups</span>
       <span class="k-splash-sub">Presents Ek Umeed</span>
     </div>
   </div>
+  <script>
+    try {
+      if (window.sessionStorage.getItem('ek_umeed_intro_played') === '1' ||
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var el = document.getElementById('k-groups-splash');
+        if (el) el.hidden = true;
+      }
+    } catch (e) {}
+  </script>
 
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
@@ -312,10 +323,10 @@
               </div>
             </div>
 
-            <!-- Confirm UPI Contribution so it appears in Registered Joined & Transparency Ledger -->
+            <!-- Confirm UPI Contribution (Private to Admin; Anonymous Live Counter Publicly) -->
             <div style="grid-column:1/-1; border-top:1px solid var(--border); padding-top:1.1rem; margin-top:0.25rem;">
               <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 0.65rem;">
-                <strong>Paid via UPI?</strong> Submit your 12-digit UTR / Ref below. Once Aryan verifies it in GPay/SBI, your <em>Official Verified Receipt</em> unlocks automatically on the side:
+                <strong>Paid via UPI?</strong> Register your payment details below. Your name and details stay <strong>100% private (visible to Admin only)</strong>, and our public score counter updates automatically:
               </p>
               <form id="upi-record-form" class="form-grid" novalidate>
                 <div class="form-grid form-grid-2">
@@ -344,26 +355,33 @@
                     </select>
                   </div>
                 </div>
-                <div class="form-grid form-grid-2">
-                  <div class="form-group">
-                    <label for="upi-contrib-ref">UPI Ref / UTR Number (Required) *</label>
-                    <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 434012345678 (6+ digits)" maxlength="30" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="upi-contrib-phone">WhatsApp Number for Receipt (Optional)</label>
+                <div class="form-group">
+                  <label for="upi-contrib-ref">UPI Ref / UTR Number (Required for Admin Verification) *</label>
+                  <input id="upi-contrib-ref" class="form-control" type="text" placeholder="e.g., 434012345678 (6+ digits)" maxlength="30" required />
+                </div>
+
+                <div style="background:var(--cream-50); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.85rem 1rem; display:grid; gap:0.6rem;">
+                  <label for="upi-want-receipt" style="display:flex; align-items:flex-start; gap:0.55rem; cursor:pointer; font-weight:700; color:var(--green-900); font-size:0.9rem; margin:0;">
+                    <input id="upi-want-receipt" type="checkbox" style="margin-top:0.2rem; accent-color:var(--green-800); width:16px; height:16px;" />
+                    <span>If you want a receipt of your payment, tick here and enter your WhatsApp mobile number:</span>
+                  </label>
+                  <div id="upi-phone-wrap" hidden>
+                    <label for="upi-contrib-phone" style="font-size:0.84rem;">WhatsApp Mobile Number *</label>
                     <input id="upi-contrib-phone" class="form-control" type="tel" placeholder="e.g., 9876543210" maxlength="16" />
                   </div>
                 </div>
+
                 <p id="upi-record-error" class="form-error" role="alert" style="margin:0;"></p>
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
-                  <button type="submit" class="btn btn-gold btn-sm">Submit for Verification &amp; Receipt</button>
+                  <button type="submit" class="btn btn-gold btn-sm">Submit Contribution</button>
                   <span id="upi-record-success" style="font-size:0.86rem; font-weight:700; color:var(--success-text);" role="status" aria-live="polite"></span>
                 </div>
+                <div id="my-contrib-box" hidden class="success-panel" style="padding:0.9rem; margin-top:0.25rem; font-size:0.88rem;"></div>
               </form>
             </div>
           </div>
 
-          <!-- Right Side Column: WhatsApp Group + Live Contributions Feed -->
+          <!-- Right Side Column: Official WhatsApp Group + Anonymous Live Score Counter -->
           <div style="display:grid; gap:1.5rem; align-content:start;">
             <aside class="whatsapp-panel" aria-labelledby="wa-group-heading">
               <div>
@@ -397,7 +415,7 @@
                   </div>
                   <div>
                     <label for="wa-members-input" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Current WhatsApp Group Members (from Group Info)</label>
-                    <input id="wa-members-input" class="form-control" type="number" min="0" max="1000000" placeholder="e.g. 36" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
+                    <input id="wa-members-input" class="form-control" type="number" min="0" max="1000000" placeholder="e.g. 37" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
                   </div>
                   <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                     <input id="wa-group-input" class="form-control" type="url" placeholder="https://chat.whatsapp.com/..." style="flex:1; min-width:170px; font-size:0.88rem; padding:0.5rem 0.75rem;" />
@@ -408,15 +426,26 @@
               </details>
             </aside>
 
-            <!-- Live Side Panel: Your Contribution + Recent Registered Contributors -->
-            <aside class="card" aria-labelledby="side-contrib-heading">
+            <!-- Anonymous Score Tracker (No donor names, amounts, or receipts shown publicly) -->
+            <aside class="card" aria-labelledby="side-score-heading">
               <div class="card-top" style="margin-bottom:0.65rem;">
-                <span class="category-tag">Live Contributions</span>
-                <span class="badge-gold" id="upi-total-badge">0 Recorded</span>
+                <span class="category-tag">Live Score Track</span>
+                <span class="badge-gold" id="contrib-score-badge">0 Contributions</span>
               </div>
-              <h3 id="side-contrib-heading" style="font-size:1.18rem; margin-bottom:0.5rem;">Your &amp; Recent Contributions</h3>
-              <div id="my-contrib-box" hidden class="success-panel" style="padding:0.9rem; margin-bottom:0.85rem; font-size:0.88rem;"></div>
-              <ul id="upi-recent-list" class="feed-list"></ul>
+              <h3 id="side-score-heading" style="font-size:1.18rem; margin-bottom:0.4rem;">Anonymous Contribution Counter</h3>
+              <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.9rem;">
+                This counter updates automatically whenever someone registers a contribution. Donor names, amounts, and receipts remain private to Admin only.
+              </p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                <div style="background:var(--cream-50); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.85rem; text-align:center;">
+                  <strong id="contrib-score-count" style="display:block; font-family:var(--font-display); font-size:1.75rem; color:var(--green-800); line-height:1.1;">0</strong>
+                  <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Registered</span>
+                </div>
+                <div style="background:var(--cream-50); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.85rem; text-align:center;">
+                  <strong id="contrib-verified-count" style="display:block; font-family:var(--font-display); font-size:1.75rem; color:var(--green-800); line-height:1.1;">0</strong>
+                  <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Admin Verified</span>
+                </div>
+              </div>
             </aside>
           </div>
         </div>
@@ -460,69 +489,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Official Ek Umeed Support Receipt Modal -->
-  <div id="receipt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title" hidden>
-    <div class="modal-dialog" style="max-width:540px;">
-      <button class="modal-close" type="button" id="receipt-close-btn" aria-label="Close receipt">&times;</button>
-      <div style="border:2px solid var(--green-800); border-radius:var(--radius-md); padding:1.35rem; background:var(--cream-50);">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; border-bottom:2px solid var(--gold-400); padding-bottom:0.85rem; margin-bottom:1rem;">
-          <div style="display:flex; align-items:center; gap:0.65rem;">
-            <img src="assets/logo.svg" alt="Ek Umeed logo" width="42" height="42" />
-            <div>
-              <strong style="font-family:var(--font-display); font-size:1.25rem; color:var(--green-900); display:block;">Ek Umeed</strong>
-              <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Small Contributions, Bigger Smiles.</span>
-            </div>
-          </div>
-          <div style="text-align:right;">
-            <span class="badge-gold">Support Receipt</span>
-            <div id="receipt-no" style="font-size:0.82rem; font-weight:800; color:var(--green-900); margin-top:0.25rem;">EKU-2026-0001</div>
-          </div>
-        </div>
-
-        <h2 id="receipt-modal-title" style="font-size:1.25rem; margin-bottom:0.35rem;">Thank You for Supporting Ek Umeed!</h2>
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0; margin-bottom:1rem;">
-          Humanity Above Everything &bull; District Poonch, J&amp;K to the World
-        </p>
-
-        <div style="display:grid; gap:0.55rem; background:#FFFFFF; border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.95rem; font-size:0.9rem;">
-          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-            <span style="color:var(--text-muted);">Contributor:</span>
-            <strong id="receipt-name">-</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-            <span style="color:var(--text-muted);">City:</span>
-            <strong id="receipt-city">-</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-            <span style="color:var(--text-muted);">Contribution Amount:</span>
-            <strong id="receipt-amount" style="color:var(--green-800); font-size:1.05rem;">&#8377;0</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-            <span style="color:var(--text-muted);">Cause:</span>
-            <strong id="receipt-cause">-</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-            <span style="color:var(--text-muted);">Date &amp; Time:</span>
-            <span id="receipt-date">-</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-            <span style="color:var(--text-muted);">UPI Reference:</span>
-            <span id="receipt-ref">Direct UPI</span>
-          </div>
-        </div>
-
-        <p style="font-size:0.78rem; color:var(--text-muted); margin:0.85rem 0 0;">
-          Acknowledged by Co-Founders Aryan Sharma &amp; Chanderpal Singh &bull; Community Support Acknowledgement (Non-80G)
-        </p>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem;">
-        <button id="download-receipt-btn" class="btn btn-primary btn-sm" type="button">Download Receipt (PNG)</button>
-        <a id="whatsapp-receipt-btn" class="btn btn-gold btn-sm" href="#" target="_blank" rel="noopener noreferrer">Send Receipt on WhatsApp</a>
-      </div>
-    </div>
-  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

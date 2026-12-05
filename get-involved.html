@@ -115,7 +115,7 @@
           <span class="eyebrow">Step 2</span>
           <h2 id="volunteer-form-heading" style="margin-bottom:0.4rem;">Volunteer Registration</h2>
           <p style="color:var(--text-muted); margin-bottom:1.4rem;">
-            Register your interest below. Your commitment immediately updates our active volunteer roster and transparency log.
+            Register below to join Ek Umeed. Your contact details go directly to the Ek Umeed Admin only and are never shown publicly.
           </p>
 
           <form id="volunteer-form" novalidate>
@@ -128,29 +128,35 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="vol-email">Email Address <span aria-hidden="true">*</span></label>
-                  <input class="form-control" id="vol-email" name="email" type="email" placeholder="e.g., aarav@example.com" required autocomplete="email" />
-                  <span class="form-error" id="err-email" role="alert"></span>
+                  <label for="vol-phone">WhatsApp / Mobile Number <span aria-hidden="true">*</span></label>
+                  <input class="form-control" id="vol-phone" name="phone" type="tel" placeholder="e.g., 9876543210" maxlength="16" required autocomplete="tel" />
+                  <span class="form-error" id="err-phone" role="alert"></span>
                 </div>
               </div>
 
               <div class="form-grid form-grid-2">
                 <div class="form-group">
-                  <label for="vol-city">City <span aria-hidden="true">*</span></label>
-                  <input class="form-control" id="vol-city" name="city" type="text" placeholder="e.g., Jaipur" required autocomplete="address-level2" />
-                  <span class="form-error" id="err-city" role="alert"></span>
+                  <label for="vol-email">Email Address <span aria-hidden="true">*</span></label>
+                  <input class="form-control" id="vol-email" name="email" type="email" placeholder="e.g., aarav@example.com" required autocomplete="email" />
+                  <span class="form-error" id="err-email" role="alert"></span>
                 </div>
 
                 <div class="form-group">
-                  <label for="vol-help">Preferred Way to Help <span aria-hidden="true">*</span></label>
-                  <select class="form-control" id="vol-help" name="helpMethod" required>
-                    <option value="Volunteer my time">Volunteer my time</option>
-                    <option value="Donate books or clothes">Donate books or clothes</option>
-                    <option value="Share awareness posts">Share awareness posts</option>
-                    <option value="Contribute skills">Contribute skills</option>
-                  </select>
-                  <span class="form-error" id="err-help" role="alert"></span>
+                  <label for="vol-city">City <span aria-hidden="true">*</span></label>
+                  <input class="form-control" id="vol-city" name="city" type="text" placeholder="e.g., Poonch" required autocomplete="address-level2" />
+                  <span class="form-error" id="err-city" role="alert"></span>
                 </div>
+              </div>
+
+              <div class="form-group">
+                <label for="vol-help">Preferred Way to Help <span aria-hidden="true">*</span></label>
+                <select class="form-control" id="vol-help" name="helpMethod" required>
+                  <option value="Volunteer my time">Volunteer my time</option>
+                  <option value="Donate books or clothes">Donate books or clothes</option>
+                  <option value="Share awareness posts">Share awareness posts</option>
+                  <option value="Contribute skills">Contribute skills</option>
+                </select>
+                <span class="form-error" id="err-help" role="alert"></span>
               </div>
 
               <div class="form-group">
@@ -165,25 +171,36 @@
           </form>
 
           <div id="volunteer-success" class="success-panel" hidden role="status" aria-live="polite">
-            <h3>Welcome to Ek Umeed!</h3>
+            <h3>Thanks for Participating in Our Ek Umeed Group!</h3>
             <p id="volunteer-success-msg" style="margin-bottom:1rem;"></p>
             <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <a id="volunteer-wa-group-btn" class="btn btn-gold btn-sm" href="https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Join Ek Umeed WhatsApp Group</a>
               <a class="btn btn-primary btn-sm" href="causes.html">Explore Active Causes</a>
-              <a class="btn btn-outline btn-sm" href="transparency.html">View Community Log</a>
               <button id="volunteer-reset-btn" class="btn btn-ghost btn-sm" type="button">Add Another Volunteer</button>
             </div>
           </div>
         </div>
 
-        <!-- Live Recent Commitments Panel -->
+        <!-- Anonymous Live Volunteer Counter Panel (Details Private to Admin) -->
         <aside class="card" aria-labelledby="recent-volunteers-heading">
           <div class="card-top">
-            <span class="category-tag">Live Roster</span>
-            <span class="badge-gold" id="volunteer-total-badge">0 Active</span>
+            <span class="category-tag">Live Score Track</span>
+            <span class="badge-gold" id="volunteer-total-badge">0 Volunteers</span>
           </div>
-          <h3 id="recent-volunteers-heading">Recent Community Sign-Ups</h3>
-          <p style="font-size:0.92rem; margin-bottom:1rem;">Neighbors who recently stepped forward to support local drives:</p>
-          <ul class="feed-list" id="volunteer-feed"></ul>
+          <h3 id="recent-volunteers-heading">Active Community Volunteers</h3>
+          <p style="font-size:0.92rem; margin-bottom:1rem;">
+            Our volunteer counter updates automatically as new members join. Individual names, phone numbers, and emails remain private and visible to Admin only.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div style="background:var(--cream-50); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.95rem; text-align:center;">
+              <strong id="volunteer-live-count" style="display:block; font-family:var(--font-display); font-size:1.85rem; color:var(--green-800); line-height:1.1;">0</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Volunteers Joined</span>
+            </div>
+            <div style="background:var(--cream-50); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.95rem; text-align:center;">
+              <strong id="volunteer-live-hours" style="display:block; font-family:var(--font-display); font-size:1.85rem; color:var(--green-800); line-height:1.1;">0</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Volunteer Hours</span>
+            </div>
+          </div>
         </aside>
       </div>
     </section>
@@ -211,12 +228,12 @@
         </div>
         <div>
           <h3>Privacy Respect</h3>
-          <p style="margin-top:0; font-size:0.9rem;">Only your name, city, and chosen role appear in the public roster; email addresses are never displayed publicly.</p>
+          <p style="margin-top:0; font-size:0.9rem;">All volunteer registration details (name, WhatsApp number, email, city, and notes) stay private and are accessible only to Ek Umeed Admin.</p>
         </div>
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Ek Umeed &bull; Humanity Above Everything</span>
-        <button type="button" class="btn btn-ghost btn-sm js-reset-data" style="color:#D8E6DE; border-color:rgba(255,255,255,0.22);">Reset Local Activity</button>
+        <span>District Poonch, J&amp;K &bull; Global Community Initiative</span>
       </div>
     </div>
   </footer>

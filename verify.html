@@ -31,42 +31,171 @@
   <main id="main-content">
     <section class="page-hero">
       <div class="container">
-        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">GPay / SBI Reconciliation</span>
-        <h1>UPI Payment Verification</h1>
+        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">Private Admin Portal</span>
+        <h1>Ek Umeed Admin &amp; Payment Verifier</h1>
         <p>
-          Verify incoming UPI contributions against GPay / SBI (`aryansharma309242-2@oksbi`) using your Verifier PIN. Only approved payments unlock Official Receipts and appear publicly.
+          Manage pending UPI claims, send official receipts on WhatsApp with accurate live IST date &amp; time, view private volunteer registrations, and track month-by-month totals.
         </p>
       </div>
     </section>
 
     <section class="section">
-      <div class="container" style="max-width:780px;">
+      <div class="container" style="max-width:960px;">
         <div class="form-card" style="margin-bottom:2rem;">
-          <h2 style="font-size:1.35rem; margin-bottom:0.4rem;">Unlock Verification Queue</h2>
+          <h2 style="font-size:1.35rem; margin-bottom:0.4rem;">Unlock Admin Portal</h2>
           <p style="color:var(--text-muted); font-size:0.93rem; margin-bottom:1.1rem;">
-            Enter your Verifier PIN (`EK_UMEED_VERIFY_PIN`) to view pending UPI claims and approve or reject them.
+            Enter your Admin / Verifier PIN to view private contributions, approve payments for WhatsApp receipts, view volunteer details, and inspect the Monthly Tracker.
           </p>
 
           <form id="verifier-login-form" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;" novalidate>
             <div class="form-group" style="flex:1; min-width:220px;">
-              <label for="verifier-pin-input">Verifier PIN *</label>
-              <input id="verifier-pin-input" class="form-control" type="password" placeholder="Enter Verifier PIN" autocomplete="off" required />
+              <label for="verifier-pin-input">Admin / Verifier PIN *</label>
+              <input id="verifier-pin-input" class="form-control" type="password" placeholder="Enter PIN" autocomplete="off" required />
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">Load Pending Payments</button>
+            <button type="submit" class="btn btn-primary btn-sm">Unlock Admin Dashboard</button>
           </form>
           <p id="verifier-error" class="form-error" role="alert" style="margin:0.55rem 0 0;"></p>
         </div>
 
+        <div id="verifier-delivery-box" hidden class="success-panel" style="margin-bottom:1.5rem; padding:1.25rem;"></div>
+
         <div id="verifier-queue-wrap" hidden>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-            <h2 style="margin:0; font-size:1.35rem;">Pending UPI Claims <span id="verifier-pending-badge" class="badge-gold" style="vertical-align:middle; margin-left:0.4rem;">0 Pending</span></h2>
-            <button id="verifier-refresh-btn" class="btn btn-outline btn-sm" type="button">Refresh Queue</button>
+          <!-- Controls & Month Filter -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+            <div>
+              <h2 style="margin:0; font-size:1.35rem;">Admin Overview &amp; Monthly Tracker</h2>
+              <span id="admin-server-time" style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">IST Time: --</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+              <label for="admin-month-filter" style="font-size:0.86rem; font-weight:700; color:var(--green-900); margin:0;">Filter Month:</label>
+              <select id="admin-month-filter" class="form-control" style="width:auto; min-width:170px; padding:0.45rem 0.75rem; font-size:0.88rem;">
+                <option value="all">All Months</option>
+              </select>
+              <button id="verifier-refresh-btn" class="btn btn-outline btn-sm" type="button">Refresh Data</button>
+            </div>
           </div>
-          <div id="verifier-list" style="display:grid; gap:1rem;"></div>
+
+          <!-- KPI Cards -->
+          <div class="grid-4" style="margin-bottom:1.75rem;">
+            <div class="card" style="padding:1rem; text-align:center;">
+              <strong id="admin-stat-pending" style="display:block; font-family:var(--font-display); font-size:1.65rem; color:var(--green-800);">0</strong>
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">Pending Payments</span>
+            </div>
+            <div class="card" style="padding:1rem; text-align:center;">
+              <strong id="admin-stat-verified-count" style="display:block; font-family:var(--font-display); font-size:1.65rem; color:var(--green-800);">0</strong>
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">Verified Payments</span>
+            </div>
+            <div class="card" style="padding:1rem; text-align:center;">
+              <strong id="admin-stat-verified-amt" style="display:block; font-family:var(--font-display); font-size:1.65rem; color:var(--green-800);">&#8377;0</strong>
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">Verified Total</span>
+            </div>
+            <div class="card" style="padding:1rem; text-align:center;">
+              <strong id="admin-stat-volunteers" style="display:block; font-family:var(--font-display); font-size:1.65rem; color:var(--green-800);">0</strong>
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">Volunteers Joined</span>
+            </div>
+          </div>
+
+          <!-- Month-by-Month Tracker Table -->
+          <div class="card" style="margin-bottom:2rem; padding:1.25rem;">
+            <h3 style="margin:0 0 0.85rem; font-size:1.15rem;">Monthly Tracker (Jan &rarr; Feb &rarr; Mar &hellip;)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Verified Payments</th>
+                    <th>Total Amount (&#8377;)</th>
+                    <th>Pending Claims</th>
+                    <th>Volunteers Registered</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-monthly-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pending UPI Claims -->
+          <div style="margin-bottom:2.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+              <h2 style="margin:0; font-size:1.35rem;">Pending UPI Claims <span id="verifier-pending-badge" class="badge-gold" style="vertical-align:middle; margin-left:0.4rem;">0 Pending</span></h2>
+            </div>
+            <div id="verifier-list" style="display:grid; gap:1rem;"></div>
+          </div>
+
+          <!-- Verified Contributions -->
+          <div id="verifier-verified-section" style="margin-bottom:2.25rem;">
+            <h2 style="margin:0 0 1rem; font-size:1.35rem;">Verified Contributions <span id="verifier-verified-badge" class="badge-gold" style="vertical-align:middle; margin-left:0.4rem;">0 Verified</span></h2>
+            <div id="verifier-verified-list" style="display:grid; gap:1rem;"></div>
+          </div>
+
+          <!-- Private Registered Volunteers -->
+          <div id="verifier-volunteers-section" style="margin-bottom:1rem;">
+            <h2 style="margin:0 0 1rem; font-size:1.35rem;">Registered Volunteers (Admin Only) <span id="verifier-volunteers-badge" class="badge-gold" style="vertical-align:middle; margin-left:0.4rem;">0 Volunteers</span></h2>
+            <div id="verifier-volunteers-list" style="display:grid; gap:1rem;"></div>
+          </div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Admin Private Receipt Preview Modal (Live IST Date & Time, No UTR or UPI ID shown) -->
+  <div id="admin-receipt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-receipt-title" hidden>
+    <div class="modal-dialog" style="max-width:540px;">
+      <button class="modal-close" type="button" id="admin-receipt-close-btn" aria-label="Close receipt">&times;</button>
+      <div style="border:2px solid var(--green-800); border-radius:var(--radius-md); padding:1.35rem; background:var(--cream-50);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; border-bottom:2px solid var(--gold-400); padding-bottom:0.85rem; margin-bottom:1rem;">
+          <div style="display:flex; align-items:center; gap:0.65rem;">
+            <img src="assets/logo.svg" alt="Ek Umeed logo" width="42" height="42" />
+            <div>
+              <strong style="font-family:var(--font-display); font-size:1.25rem; color:var(--green-900); display:block;">Ek Umeed</strong>
+              <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Official Support Receipt</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge-gold">Verified Receipt</span>
+            <div id="admin-receipt-no" style="font-size:0.82rem; font-weight:800; color:var(--green-900); margin-top:0.25rem;">EKU-2026-0001</div>
+          </div>
+        </div>
+
+        <h2 id="admin-receipt-title" style="font-size:1.25rem; margin-bottom:0.35rem;">Thank You for Supporting Ek Umeed!</h2>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0; margin-bottom:1rem;">
+          Humanity Above Everything &bull; District Poonch, J&amp;K to the World
+        </p>
+
+        <div style="display:grid; gap:0.55rem; background:#FFFFFF; border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.95rem; font-size:0.9rem;">
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Contributor:</span>
+            <strong id="admin-receipt-name">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">City:</span>
+            <strong id="admin-receipt-city">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Contribution Amount:</span>
+            <strong id="admin-receipt-amount" style="color:var(--green-800); font-size:1.05rem;">&#8377;0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Cause:</span>
+            <strong id="admin-receipt-cause">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <span style="color:var(--text-muted);">Verified Date &amp; Time:</span>
+            <span id="admin-receipt-date">-</span>
+          </div>
+        </div>
+
+        <p style="font-size:0.78rem; color:var(--text-muted); margin:0.85rem 0 0;">
+          Acknowledged by Co-Founders Aryan Sharma &amp; Chanderpal Singh &bull; Community Support Acknowledgement (Non-80G)
+        </p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem;">
+        <button id="admin-download-receipt-btn" class="btn btn-primary btn-sm" type="button">Download Receipt (PNG)</button>
+        <a id="admin-whatsapp-receipt-btn" class="btn btn-gold btn-sm" href="#" target="_blank" rel="noopener noreferrer">Send Receipt on WhatsApp</a>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
