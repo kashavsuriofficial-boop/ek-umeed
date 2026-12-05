@@ -72,15 +72,21 @@
       });
 
       const particles = [];
-      const startTime = performance.now();
+      let startTime = null;
       const TOTAL_MS = 1000;
       let revealed = false;
       let leaving = false;
 
+      // Hard failsafe so page can never remain blocked on any browser
+      setTimeout(() => {
+        kSplash.classList.add('is-revealed', 'is-leaving');
+        kSplash.hidden = true;
+      }, 1350);
+
       // 3D rotation helpers for realistic foreshortened perspective eagle mesh
       function project3D(px, py, pz, cx, cy, scale) {
         const fov = 540;
-        const dist = Math.max(0.45, pz);
+        const dist = Math.max(0.45, Number.isFinite(pz) ? pz : 1);
         const factor = (fov * scale) / (fov * 0.35 + dist * 165);
         return {
           x: cx + px * factor,
@@ -111,23 +117,24 @@
       }
 
       function drawGoldenEagle(progress) {
-        if (!ctx) return { tipX: dims.w * 0.5, tipY: dims.h * 0.5 };
-        const w = dims.w;
-        const h = dims.h;
+        const p = Math.max(0, Math.min(1, progress));
+        if (!ctx) return { tipX: dims.w * 0.5, tipY: dims.h * 0.5, trailScale: 1 };
+        const w = dims.w || 1280;
+        const h = dims.h || 720;
 
         // Smooth ease-in-out flight from bottom-left outside corner to top-right outside corner
-        const ease = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-        const flightAngle = Math.atan2(-(h * 1.26), w * 1.28); // diagonal across actual screen corners
-        const ex = -w * 0.12 + w * 1.26 * ease;
-        const ey = h * 1.12 - h * 1.24 * ease - Math.sin(progress * Math.PI) * Math.min(h * 0.08, 52);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const flightAngle = Math.atan2(-(h * 1.24), w * 1.26); // diagonal across actual screen corners
+        const ex = -w * 0.1 + w * 1.24 * ease;
+        const ey = h * 1.1 - h * 1.22 * ease - Math.sin(p * Math.PI) * Math.min(h * 0.08, 52);
 
-        // Perspective depth: distant at entry (z=2.6), swoops closer across center (z=0.72), glides away (z=2.3)
-        const prox = Math.sin(progress * Math.PI);
-        const ez = 2.6 - 1.88 * Math.pow(prox, 0.85);
-        const baseScale = Math.min(w, h) < 560 ? 1.18 : 1.45;
+        // Perspective depth: distant at entry (z=2.5), swoops closer across center (z=0.68), glides away (z=2.2)
+        const prox = Math.max(0, Math.sin(p * Math.PI));
+        const ez = 2.5 - 1.82 * Math.pow(prox, 0.85);
+        const baseScale = Math.min(w, h) < 560 ? 1.28 : 1.58;
 
         // One powerful cinematic wingbeat peaked through the center crossing
-        const flapPhase = progress * Math.PI * 2.15 - 0.35;
+        const flapPhase = p * Math.PI * 2.15 - 0.35;
         const wingSweep = Math.sin(flapPhase) * 0.95; // downstroke sweeps powerfully
         const wristBend = Math.cos(flapPhase) * 0.42;
 
@@ -172,8 +179,8 @@
         // Draw Tail Fan
         ctx.save();
         const tailGrad = ctx.createLinearGradient(tailRoot.x, tailRoot.y, tailMid.x, tailMid.y);
-        tailGrad.addColorStop(0, '#2B1F16');
-        tailGrad.addColorStop(0.75, '#4A3728');
+        tailGrad.addColorStop(0, '#3D2B1D');
+        tailGrad.addColorStop(0.7, '#825E36');
         tailGrad.addColorStop(1, '#F3B939');
         ctx.fillStyle = tailGrad;
         ctx.beginPath();
@@ -184,13 +191,13 @@
         ctx.closePath();
         ctx.fill();
 
-        // Draw far wing first (darker shadow)
+        // Draw far wing first (darker bronze shadow)
         function paintWing(wg, isFront) {
           const wgGrad = ctx.createLinearGradient(wg.shoulder.x, wg.shoulder.y, wg.tip.x, wg.tip.y);
-          wgGrad.addColorStop(0, isFront ? '#2A1D12' : '#18110B');
-          wgGrad.addColorStop(0.58, isFront ? '#5B4028' : '#3A291A');
-          wgGrad.addColorStop(0.9, isFront ? '#A87932' : '#6A4C24');
-          wgGrad.addColorStop(1, isFront ? '#FFE08A' : '#B8893A');
+          wgGrad.addColorStop(0, isFront ? '#402B19' : '#261A10');
+          wgGrad.addColorStop(0.55, isFront ? '#8A6034' : '#573C23');
+          wgGrad.addColorStop(0.88, isFront ? '#D49E42' : '#966D2D');
+          wgGrad.addColorStop(1, isFront ? '#FFE8A3' : '#DFB459');
 
           ctx.fillStyle = wgGrad;
           ctx.beginPath();
@@ -206,8 +213,8 @@
           ctx.fill();
 
           if (isFront) {
-            ctx.strokeStyle = 'rgba(243, 185, 57, 0.72)';
-            ctx.lineWidth = Math.max(1.2, 2.2 * frontWing.shoulder.f);
+            ctx.strokeStyle = 'rgba(255, 224, 138, 0.85)';
+            ctx.lineWidth = Math.max(1.5, 2.4 * frontWing.shoulder.f);
             ctx.beginPath();
             ctx.moveTo(wg.shoulder.x, wg.shoulder.y);
             ctx.quadraticCurveTo(wg.elbow.x, wg.elbow.y, wg.tip.x, wg.tip.y);
@@ -219,9 +226,9 @@
 
         // Eagle Torso & Golden-Brown Head silhouette
         const bodyGrad = ctx.createLinearGradient(nose.x, nose.y, tailRoot.x, tailRoot.y);
-        bodyGrad.addColorStop(0, '#F5DFA6');
-        bodyGrad.addColorStop(0.28, '#5C4026');
-        bodyGrad.addColorStop(1, '#241910');
+        bodyGrad.addColorStop(0, '#FFF1C4');
+        bodyGrad.addColorStop(0.28, '#8B6239');
+        bodyGrad.addColorStop(1, '#3A281A');
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
         ctx.moveTo(nose.x, nose.y);
@@ -244,7 +251,7 @@
         paintWing(frontWing, true);
 
         // Warm gold light aura following foreground wingtip
-        const glowRadius = 56 * frontWing.tip.f;
+        const glowRadius = Math.max(12, 68 * frontWing.tip.f);
         const tipGlow = ctx.createRadialGradient(
           frontWing.tip.x,
           frontWing.tip.y,
@@ -253,8 +260,8 @@
           frontWing.tip.y,
           glowRadius
         );
-        tipGlow.addColorStop(0, 'rgba(255, 232, 163, 0.85)');
-        tipGlow.addColorStop(0.35, 'rgba(243, 185, 57, 0.42)');
+        tipGlow.addColorStop(0, 'rgba(255, 236, 179, 0.92)');
+        tipGlow.addColorStop(0.38, 'rgba(243, 185, 57, 0.5)');
         tipGlow.addColorStop(1, 'rgba(243, 185, 57, 0)');
         ctx.fillStyle = tipGlow;
         ctx.beginPath();
@@ -266,51 +273,56 @@
       }
 
       function tickIntro(now) {
-        const elapsed = now - startTime;
-        const p = Math.min(1, elapsed / TOTAL_MS);
+        if (startTime === null) startTime = now;
+        const elapsed = Math.max(0, now - startTime);
+        const p = Math.max(0, Math.min(1, elapsed / TOTAL_MS));
 
         if (ctx) {
-          ctx.clearRect(0, 0, dims.w, dims.h);
+          try {
+            ctx.clearRect(0, 0, dims.w, dims.h);
 
-          // Spawn warm gold wingtip ribbon embers while eagle crosses screen
-          const pos = drawGoldenEagle(p);
-          if (p < 0.86) {
-            for (let i = 0; i < 3; i++) {
-              particles.push({
-                x: pos.tipX + (Math.random() - 0.5) * 10,
-                y: pos.tipY + (Math.random() - 0.5) * 10,
-                vx: -0.9 - Math.random() * 1.4,
-                vy: 0.4 + Math.random() * 1.1,
-                life: 1,
-                size: (1.8 + Math.random() * 2.8) * Math.max(0.7, pos.trailScale)
-              });
+            // Spawn warm gold wingtip ribbon embers while eagle crosses screen
+            const pos = drawGoldenEagle(p);
+            if (p < 0.88) {
+              for (let i = 0; i < 4; i++) {
+                particles.push({
+                  x: pos.tipX + (Math.random() - 0.5) * 10,
+                  y: pos.tipY + (Math.random() - 0.5) * 10,
+                  vx: -0.9 - Math.random() * 1.4,
+                  vy: 0.4 + Math.random() * 1.1,
+                  life: 1,
+                  size: (2.0 + Math.random() * 3.0) * Math.max(0.75, pos.trailScale)
+                });
+              }
             }
-          }
 
-          for (let i = particles.length - 1; i >= 0; i--) {
-            const pt = particles[i];
-            pt.x += pt.vx;
-            pt.y += pt.vy;
-            pt.life -= 0.045;
-            if (pt.life <= 0) {
-              particles.splice(i, 1);
-              continue;
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const pt = particles[i];
+              pt.x += pt.vx;
+              pt.y += pt.vy;
+              pt.life -= 0.042;
+              if (pt.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+              }
+              ctx.fillStyle = `rgba(243, 185, 57, ${pt.life * 0.78})`;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+              ctx.fill();
             }
-            ctx.fillStyle = `rgba(243, 185, 57, ${pt.life * 0.72})`;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-            ctx.fill();
+          } catch (err) {
+            // Do not block reveal/exit if canvas drawing fails
           }
         }
 
         // Reveal "K Groups" & center logo cleanly by 0.55s as gold wingtip crosses center
-        if (!revealed && elapsed >= 230) {
+        if (!revealed && elapsed >= 220) {
           revealed = true;
           kSplash.classList.add('is-revealed');
         }
 
-        // Keep readable through 0.76s, then fade smoothly into homepage by 1.00s
-        if (!leaving && elapsed >= 760) {
+        // Keep readable through 0.78s, then fade smoothly into homepage by 1.00s
+        if (!leaving && elapsed >= 780) {
           leaving = true;
           kSplash.classList.add('is-leaving');
         }
