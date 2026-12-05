@@ -1574,16 +1574,14 @@ h1, h2, h3, h4 {
   align-items: center;
   text-align: center;
   gap: 0.72rem;
-  opacity: 0;
-  transform: scale(0.94);
-  filter: blur(4px);
-  transition: opacity 0.3s ease-out, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease-out;
+  opacity: 0.25;
+  transform: scale(0.95);
+  transition: opacity 0.3s ease-out, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .k-splash.is-revealed .k-splash-inner {
   opacity: 1;
   transform: scale(1);
-  filter: blur(0);
 }
 
 .k-splash-logo {
