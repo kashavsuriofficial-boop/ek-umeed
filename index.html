@@ -373,11 +373,15 @@
             </div>
 
             <details style="border-top:1px solid rgba(255,255,255,0.16); padding-top:0.85rem;">
-              <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#F3B939;">Coordinator: Update WhatsApp Group Info</summary>
+              <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#F3B939;">Coordinator Only: Update WhatsApp Group Info</summary>
               <form id="wa-config-form" style="margin-top:0.65rem; display:grid; gap:0.55rem;" novalidate>
                 <div>
+                  <label for="wa-admin-pin" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Coordinator PIN (Required)</label>
+                  <input id="wa-admin-pin" class="form-control" type="password" placeholder="Enter Coordinator PIN" autocomplete="off" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
+                </div>
+                <div>
                   <label for="wa-members-input" style="display:block; font-size:0.78rem; color:#DFECE4; margin-bottom:0.25rem;">Current WhatsApp Group Members (from Group Info)</label>
-                  <input id="wa-members-input" class="form-control" type="number" min="0" max="1000000" placeholder="e.g. 25" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
+                  <input id="wa-members-input" class="form-control" type="number" min="0" max="1000000" placeholder="e.g. 36" style="width:100%; font-size:0.88rem; padding:0.5rem 0.75rem;" />
                 </div>
                 <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                   <input id="wa-group-input" class="form-control" type="url" placeholder="https://chat.whatsapp.com/..." style="flex:1; min-width:170px; font-size:0.88rem; padding:0.5rem 0.75rem;" />
@@ -424,7 +428,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Ek Umeed &bull; Humanity Above Everything</span>
-        <button type="button" class="btn btn-ghost btn-sm js-reset-data" style="color:#D8E6DE; border-color:rgba(255,255,255,0.22);">Reset Local Activity</button>
+        <span>District Poonch, J&amp;K &bull; Global Community Initiative</span>
       </div>
     </div>
   </footer>

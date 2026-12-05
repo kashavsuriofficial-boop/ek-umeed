@@ -5,6 +5,7 @@ Serves static site files, real-time SQLite APIs, live UPI QR SVGs, and CSV data 
 """
 
 import csv
+import hmac
 import io
 import json
 import os
@@ -398,6 +399,20 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
 
+    def verify_admin_pin(self, data):
+        configured_pin = os.environ.get("EK_UMEED_ADMIN_PIN", "").strip()
+        if not configured_pin:
+            self.send_json(
+                HTTPStatus.FORBIDDEN,
+                {"error": "Admin edits are locked. Set EK_UMEED_ADMIN_PIN in Render Environment settings."},
+            )
+            return False
+        provided_pin = str((data or {}).get("adminPin") or self.headers.get("X-Admin-Pin") or "").strip()
+        if not provided_pin or not hmac.compare_digest(provided_pin, configured_pin):
+            self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Invalid Coordinator PIN."})
+            return False
+        return True
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
@@ -473,6 +488,8 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             return
 
         if path == "/api/config":
+            if not self.verify_admin_pin(data):
+                return
             upi_id = str(data.get("upiId", "")).strip()
             upi_name = str(data.get("upiName", "Ek Umeed Initiative")).strip() or "Ek Umeed Initiative"
             wa_url = str(data.get("whatsappGroupUrl", "")).strip()
@@ -548,6 +565,8 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             return
 
         if path == "/api/causes":
+            if not self.verify_admin_pin(data):
+                return
             category = str(data.get("category", "")).strip()
             title = str(data.get("title", "")).strip()
             summary = str(data.get("summary", "")).strip()
@@ -682,6 +701,8 @@ class EkUmeedHandler(SimpleHTTPRequestHandler):
             return
 
         if path == "/api/reset":
+            if not self.verify_admin_pin(data):
+                return
             init_db(reset=True)
             conn = get_conn()
             try:
