@@ -933,9 +933,73 @@
       btn.addEventListener('click', () => {
         selectedUpiAmt = btn.getAttribute('data-amt') || '';
         document.querySelectorAll('.js-upi-amt').forEach((b) => b.classList.toggle('is-active', b === btn));
+        const amtInput = document.getElementById('upi-contrib-amt');
+        if (amtInput && selectedUpiAmt) {
+          amtInput.value = selectedUpiAmt;
+        }
         renderDirectSupport();
       });
     });
+
+    const upiRecordForm = document.getElementById('upi-record-form');
+    if (upiRecordForm) {
+      upiRecordForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('upi-record-error');
+        const okEl = document.getElementById('upi-record-success');
+        const nameEl = document.getElementById('upi-contrib-name');
+        const cityEl = document.getElementById('upi-contrib-city');
+        const amtEl = document.getElementById('upi-contrib-amt');
+        const causeEl = document.getElementById('upi-contrib-cause');
+        const refEl = document.getElementById('upi-contrib-ref');
+
+        if (errEl) errEl.textContent = '';
+        if (okEl) okEl.textContent = '';
+
+        const nameVal = nameEl ? nameEl.value.trim() : '';
+        const cityVal = cityEl ? cityEl.value.trim() : '';
+        const amtVal = amtEl ? Number(amtEl.value) : 0;
+        const causeVal = causeEl ? causeEl.value : 'Ek Umeed Community Fund';
+        const refVal = refEl ? refEl.value.trim() : '';
+
+        if (nameVal.length < 2) {
+          if (errEl) errEl.textContent = 'Please enter your name (at least 2 characters).';
+          if (nameEl) nameEl.focus();
+          return;
+        }
+        if (cityVal.length < 2) {
+          if (errEl) errEl.textContent = 'Please enter your city.';
+          if (cityEl) cityEl.focus();
+          return;
+        }
+        if (!amtVal || amtVal < 1) {
+          if (errEl) errEl.textContent = 'Please enter the amount contributed (INR 1 or more).';
+          if (amtEl) amtEl.focus();
+          return;
+        }
+
+        const submitBtn = upiRecordForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          await Store.addContribution({
+            name: nameVal,
+            city: cityVal,
+            amount: Math.floor(amtVal),
+            causeLabel: causeVal,
+            refNote: refVal
+          });
+          upiRecordForm.reset();
+          renderActivePage();
+          if (okEl) okEl.textContent = `Recorded! ${nameVal} (INR ${Math.floor(amtVal)}) is now shown live.`;
+          showToast('Contribution recorded in Registered Joined & Transparency!');
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || 'Could not record contribution right now.';
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
 
     const copyUpiBtn = document.getElementById('copy-upi-btn');
     if (copyUpiBtn) {

@@ -16,11 +16,14 @@
       volunteerHours: 0,
       volunteerCount: 0,
       whatsappMembers: 0,
+      upiContributionsCount: 0,
+      upiTotalAmount: 0,
       studyAndHealthKits: 0,
       mealsAndTrees: 0
     },
     causes: [],
     volunteers: [],
+    upiContributions: [],
     logs: [],
     storyActions: {},
     config: {
@@ -104,6 +107,14 @@
 
     async addVolunteer(payload) {
       const body = await apiRequest('/api/volunteers', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return body.state;
+    },
+
+    async addContribution(payload) {
+      const body = await apiRequest('/api/contributions', {
         method: 'POST',
         body: JSON.stringify(payload)
       });
