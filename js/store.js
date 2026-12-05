@@ -15,7 +15,7 @@
       totalSupporters: 0,
       volunteerHours: 0,
       volunteerCount: 0,
-      whatsappMembers: 0,
+      whatsappMembers: 36,
       upiContributionsCount: 0,
       upiTotalAmount: 0,
       studyAndHealthKits: 0,
@@ -30,7 +30,7 @@
       upiId: 'aryansharma309242-2@oksbi',
       upiName: 'Aryan Sharma - Ek Umeed',
       whatsappGroupUrl: 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2',
-      whatsappMembers: 0
+      whatsappMembers: 36
     },
     serverTime: ''
   };
@@ -118,7 +118,7 @@
         method: 'POST',
         body: JSON.stringify(payload)
       });
-      return body.state;
+      return body;
     },
 
     toggleSavedStory(storyId) {

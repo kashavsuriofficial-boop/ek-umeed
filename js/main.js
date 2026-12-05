@@ -36,6 +36,19 @@
   }
 
   /* ------------------------------------------------------------------------
+     0. K Groups 1-Second Opening Splash
+     ------------------------------------------------------------------------ */
+  const kSplash = document.getElementById('k-groups-splash');
+  if (kSplash) {
+    setTimeout(() => {
+      kSplash.classList.add('is-leaving');
+      setTimeout(() => {
+        kSplash.hidden = true;
+      }, 520);
+    }, 1000);
+  }
+
+  /* ------------------------------------------------------------------------
      1. Toast Notification
      ------------------------------------------------------------------------ */
   const toastEl = document.getElementById('toast');
@@ -898,7 +911,7 @@
     const waMembersInput = document.getElementById('wa-members-input');
     const summary = state.summary || {};
 
-    const waMembers = summary.whatsappMembers || 0;
+    const waMembers = typeof summary.whatsappMembers === 'number' ? summary.whatsappMembers : 36;
     const membersJoined = (summary.volunteerCount || 0) + (summary.totalSupporters || 0);
 
     const fWa = document.getElementById('founders-wa-members');
@@ -910,6 +923,57 @@
     if (fMem) fMem.textContent = membersJoined.toLocaleString();
     if (pWa) pWa.textContent = waMembers.toLocaleString();
     if (pMem) pMem.textContent = membersJoined.toLocaleString();
+
+    const upiTotalBadge = document.getElementById('upi-total-badge');
+    const upiRecentList = document.getElementById('upi-recent-list');
+    const myContribBox = document.getElementById('my-contrib-box');
+    const contribs = Array.isArray(state.upiContributions) ? state.upiContributions : [];
+
+    if (myContribBox) {
+      let lastMine = null;
+      try {
+        const rawMine = window.localStorage.getItem('ek_umeed_last_contrib');
+        if (rawMine) lastMine = JSON.parse(rawMine);
+      } catch (e) {}
+      if (lastMine && lastMine.name) {
+        myContribBox.hidden = false;
+        myContribBox.innerHTML =
+          `<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">` +
+          `<div><strong>Your Contribution:</strong> ${escapeHtml(lastMine.name)} &bull; &#8377;${Number(lastMine.amount).toLocaleString()} (${escapeHtml(lastMine.causeLabel)})</div>` +
+          `<button type="button" class="btn btn-primary btn-sm js-open-my-receipt">My Receipt (${escapeHtml(lastMine.receiptNo || '')})</button>` +
+          `</div>`;
+      } else {
+        myContribBox.hidden = true;
+      }
+    }
+
+    if (upiTotalBadge) {
+      upiTotalBadge.textContent = `${contribs.length} Recorded`;
+    }
+    if (upiRecentList) {
+      if (!contribs.length) {
+        upiRecentList.innerHTML =
+          '<li class="feed-item" style="color:var(--text-muted); text-align:center; font-size:0.86rem;">No UPI contributions recorded yet. Submit the form above to appear here &amp; get your receipt!</li>';
+      } else {
+        upiRecentList.innerHTML = contribs
+          .slice(0, 5)
+          .map(
+            (u) => `
+              <li class="feed-item">
+                <div class="feed-item-top">
+                  <strong>${escapeHtml(u.name)} <span style="font-weight:600; color:var(--text-muted);">(${escapeHtml(u.city)})</span></strong>
+                  <span class="badge-gold">&#8377;${Number(u.amount).toLocaleString()}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-top:0.25rem;">
+                  <span style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(u.causeLabel)} &bull; ${escapeHtml(u.receiptNo || '')}</span>
+                  <button type="button" class="pill-action js-view-receipt" data-receipt-id="${escapeHtml(u.id)}">View Receipt</button>
+                </div>
+              </li>
+            `
+          )
+          .join('');
+      }
+    }
 
     const waUrl = cfg.whatsappGroupUrl || 'https://chat.whatsapp.com/DSqI2uooaTQ9z2KriL7rns?s=cl&p=a&iam=2';
     document.querySelectorAll('.js-wa-join-btn').forEach((btn) => {
@@ -946,6 +1010,184 @@
       });
     });
 
+    const receiptModal = document.getElementById('receipt-modal');
+    const receiptCloseBtn = document.getElementById('receipt-close-btn');
+    const downloadReceiptBtn = document.getElementById('download-receipt-btn');
+    const whatsappReceiptBtn = document.getElementById('whatsapp-receipt-btn');
+    let activeReceipt = null;
+
+    function openReceiptModal(receipt) {
+      if (!receiptModal || !receipt) return;
+      activeReceipt = receipt;
+
+      const rNo = document.getElementById('receipt-no');
+      const rName = document.getElementById('receipt-name');
+      const rCity = document.getElementById('receipt-city');
+      const rAmt = document.getElementById('receipt-amount');
+      const rCause = document.getElementById('receipt-cause');
+      const rDate = document.getElementById('receipt-date');
+      const rRef = document.getElementById('receipt-ref');
+
+      if (rNo) rNo.textContent = receipt.receiptNo || 'EKU-2026-0001';
+      if (rName) rName.textContent = receipt.name || '-';
+      if (rCity) rCity.textContent = receipt.city || '-';
+      if (rAmt) rAmt.textContent = `₹${Number(receipt.amount || 0).toLocaleString()}`;
+      if (rCause) rCause.textContent = receipt.causeLabel || 'Ek Umeed Community Fund';
+      if (rDate) rDate.textContent = receipt.date || '-';
+      if (rRef) rRef.textContent = receipt.refNote ? `UTR ${receipt.refNote}` : 'Direct UPI (aryansharma309242-2@oksbi)';
+
+      if (whatsappReceiptBtn) {
+        const waMessage =
+          `*Ek Umeed — Official Support Receipt*\n` +
+          `Receipt No: ${receipt.receiptNo}\n` +
+          `Contributor: ${receipt.name} (${receipt.city})\n` +
+          `Amount: ₹${Number(receipt.amount).toLocaleString()}\n` +
+          `Cause: ${receipt.causeLabel}\n` +
+          `Date: ${receipt.date}\n\n` +
+          `Thank you for supporting Ek Umeed! "Small Contributions, Bigger Smiles." — Aryan Sharma & Chanderpal Singh (District Poonch, J&K)`;
+        const digits = String(receipt.phone || '').replace(/\D/g, '');
+        if (digits.length === 10) {
+          whatsappReceiptBtn.href = `https://wa.me/91${digits}?text=${encodeURIComponent(waMessage)}`;
+        } else if (digits.length >= 11) {
+          whatsappReceiptBtn.href = `https://wa.me/${digits}?text=${encodeURIComponent(waMessage)}`;
+        } else {
+          whatsappReceiptBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waMessage)}`;
+        }
+      }
+
+      receiptModal.hidden = false;
+      receiptModal.classList.add('is-open');
+      if (receiptCloseBtn) receiptCloseBtn.focus();
+    }
+
+    function closeReceiptModal() {
+      if (!receiptModal) return;
+      receiptModal.classList.remove('is-open');
+      receiptModal.hidden = true;
+    }
+
+    function downloadReceiptPng(receipt) {
+      if (!receipt) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 960;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Cream backdrop
+      ctx.fillStyle = '#FCF9F2';
+      ctx.fillRect(0, 0, 960, 600);
+
+      // Emerald border
+      ctx.strokeStyle = '#154734';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, 920, 560);
+
+      // Top emerald header band
+      ctx.fillStyle = '#154734';
+      ctx.fillRect(25, 25, 910, 125);
+
+      // Gold accent line
+      ctx.fillStyle = '#F3B939';
+      ctx.fillRect(25, 146, 910, 6);
+
+      // Header text
+      ctx.fillStyle = '#FCF9F2';
+      ctx.font = 'bold 42px Georgia, serif';
+      ctx.fillText('Ek Umeed', 55, 86);
+      ctx.font = '600 18px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#F3B939';
+      ctx.fillText('Small Contributions, Bigger Smiles.  •  Humanity Above Everything', 55, 120);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FCF9F2';
+      ctx.font = 'bold 20px "Segoe UI", sans-serif';
+      ctx.fillText('SUPPORT RECEIPT', 905, 80);
+      ctx.fillStyle = '#F3B939';
+      ctx.font = 'bold 22px "Segoe UI", sans-serif';
+      ctx.fillText(receipt.receiptNo || 'EKU-2026-0001', 905, 114);
+
+      // Body details
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#10241A';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.fillText('Thank You for Supporting Ek Umeed!', 55, 206);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#DFD5BE';
+      ctx.lineWidth = 2;
+      ctx.fillRect(55, 232, 850, 235);
+      ctx.strokeRect(55, 232, 850, 235);
+
+      const rows = [
+        ['Contributor Name:', `${receipt.name} (${receipt.city})`],
+        ['Amount Contributed:', `₹ ${Number(receipt.amount || 0).toLocaleString()}`],
+        ['Cause Supported:', receipt.causeLabel || 'Ek Umeed Community Fund'],
+        ['Date & Time:', receipt.date || '-'],
+        ['UPI Reference:', receipt.refNote ? `UTR ${receipt.refNote}` : 'aryansharma309242-2@oksbi']
+      ];
+
+      rows.forEach((pair, idx) => {
+        const y = 274 + idx * 42;
+        ctx.fillStyle = '#42594D';
+        ctx.font = '600 20px "Segoe UI", sans-serif';
+        ctx.fillText(pair[0], 82, y);
+
+        ctx.fillStyle = idx === 1 ? '#154734' : '#10241A';
+        ctx.font = idx === 1 ? 'bold 24px "Segoe UI", sans-serif' : 'bold 20px "Segoe UI", sans-serif';
+        ctx.fillText(String(pair[1]), 320, y);
+      });
+
+      // Footer note
+      ctx.fillStyle = '#42594D';
+      ctx.font = '600 16px "Segoe UI", sans-serif';
+      ctx.fillText('Acknowledged by Co-Founders Aryan Sharma & Chanderpal Singh  •  District Poonch, J&K to the World', 55, 515);
+      ctx.font = '14px "Segoe UI", sans-serif';
+      ctx.fillText('Community Support Acknowledgement (Non-80G)  •  https://ek-umeed.onrender.com', 55, 544);
+
+      const link = document.createElement('a');
+      link.download = `Ek-Umeed-Receipt-${receipt.receiptNo || 'Support'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Receipt PNG downloaded!');
+    }
+
+    if (receiptCloseBtn) receiptCloseBtn.addEventListener('click', closeReceiptModal);
+    if (receiptModal) {
+      receiptModal.addEventListener('click', (e) => {
+        if (e.target === receiptModal) closeReceiptModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && receiptModal.classList.contains('is-open')) closeReceiptModal();
+      });
+    }
+    if (downloadReceiptBtn) {
+      downloadReceiptBtn.addEventListener('click', () => downloadReceiptPng(activeReceipt));
+    }
+
+    const myContribBoxEl = document.getElementById('my-contrib-box');
+    if (myContribBoxEl) {
+      myContribBoxEl.addEventListener('click', (e) => {
+        if (!e.target.closest('.js-open-my-receipt')) return;
+        try {
+          const rawMine = window.localStorage.getItem('ek_umeed_last_contrib');
+          if (rawMine) openReceiptModal(JSON.parse(rawMine));
+        } catch (err) {}
+      });
+    }
+
+    const upiRecentListEl = document.getElementById('upi-recent-list');
+    if (upiRecentListEl) {
+      upiRecentListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.js-view-receipt');
+        if (!btn) return;
+        const id = Number(btn.getAttribute('data-receipt-id'));
+        const contribs = Store.getState().upiContributions || [];
+        const found = contribs.find((c) => Number(c.id) === id);
+        if (found) openReceiptModal(found);
+      });
+    }
+
     const upiRecordForm = document.getElementById('upi-record-form');
     if (upiRecordForm) {
       upiRecordForm.addEventListener('submit', async (e) => {
@@ -957,6 +1199,7 @@
         const amtEl = document.getElementById('upi-contrib-amt');
         const causeEl = document.getElementById('upi-contrib-cause');
         const refEl = document.getElementById('upi-contrib-ref');
+        const phoneEl = document.getElementById('upi-contrib-phone');
 
         if (errEl) errEl.textContent = '';
         if (okEl) okEl.textContent = '';
@@ -966,6 +1209,7 @@
         const amtVal = amtEl ? Number(amtEl.value) : 0;
         const causeVal = causeEl ? causeEl.value : 'Ek Umeed Community Fund';
         const refVal = refEl ? refEl.value.trim() : '';
+        const phoneVal = phoneEl ? phoneEl.value.trim() : '';
 
         if (nameVal.length < 2) {
           if (errEl) errEl.textContent = 'Please enter your name (at least 2 characters).';
@@ -987,17 +1231,25 @@
         if (submitBtn) submitBtn.disabled = true;
 
         try {
-          await Store.addContribution({
+          const res = await Store.addContribution({
             name: nameVal,
             city: cityVal,
+            phone: phoneVal,
             amount: Math.floor(amtVal),
             causeLabel: causeVal,
             refNote: refVal
           });
           upiRecordForm.reset();
           renderActivePage();
-          if (okEl) okEl.textContent = `Recorded! ${nameVal} (INR ${Math.floor(amtVal)}) is now shown live.`;
-          showToast('Contribution recorded in Registered Joined & Transparency!');
+          if (okEl) okEl.textContent = `Receipt ${res.receipt ? res.receipt.receiptNo : ''} generated!`;
+          showToast('Contribution registered & Receipt generated!');
+          if (res && res.receipt) {
+            try {
+              window.localStorage.setItem('ek_umeed_last_contrib', JSON.stringify(res.receipt));
+            } catch (err) {}
+            renderActivePage();
+            openReceiptModal(res.receipt);
+          }
         } catch (err) {
           if (errEl) errEl.textContent = err.message || 'Could not record contribution right now.';
         } finally {
