@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get Involved — Ek Umeed</title>
+  <meta name="description" content="Choose how you want to help your community through Ek Umeed: volunteer time, donate books or clothes, share awareness, or contribute skills." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.svg" alt="Ek Umeed logo" width="44" height="44" />
+        <span class="brand-text">
+          <span class="brand-name">Ek Umeed</span>
+          <span class="brand-tagline">Small Contributions, Bigger Smiles.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="causes.html">Causes</a></li>
+          <li><a class="nav-link" href="awareness.html">Awareness</a></li>
+          <li><a class="nav-link" href="get-involved.html" aria-current="page">Get Involved</a></li>
+          <li><a class="nav-link" href="transparency.html">Transparency</a></li>
+        </ul>
+      </nav>
+
+      <a class="btn btn-gold btn-sm header-cta" href="#volunteer-form-heading">Register</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">Join the Community</span>
+        <h1>Get Involved</h1>
+        <p>
+          Whether you have an hour on Sunday, unused schoolbooks, design skills, or an active WhatsApp group, your small effort makes a neighborhood stronger.
+        </p>
+      </div>
+    </section>
+
+    <!-- Choose How to Help -->
+    <section class="section" aria-labelledby="ways-to-help">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Step 1</span>
+          <h2 id="ways-to-help">Choose How You Want to Help</h2>
+          <p class="lead">Select any option below—it automatically syncs with your volunteer registration form.</p>
+        </div>
+
+        <div class="grid-4" role="radiogroup" aria-label="Preferred way to help">
+          <button type="button" class="help-choice js-help-choice is-selected" data-help="Volunteer my time" aria-checked="true" role="radio">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <h3>Volunteer Your Time</h3>
+            <p style="font-size:0.92rem; margin:0; color:var(--text-muted);">Join weekend clean-ups, reading circles, or local neighborhood drives for 1–2 hours.</p>
+          </button>
+
+          <button type="button" class="help-choice js-help-choice" data-help="Donate books or clothes" aria-checked="false" role="radio">
+            <div class="card-icon gold" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+            </div>
+            <h3>Donate Books or Clothes</h3>
+            <p style="font-size:0.92rem; margin:0; color:var(--text-muted);">Share clean, gently used textbooks, notebooks, and seasonal clothing locally.</p>
+          </button>
+
+          <button type="button" class="help-choice js-help-choice" data-help="Share awareness posts" aria-checked="false" role="radio">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+            </div>
+            <h3>Share Awareness Posts</h3>
+            <p style="font-size:0.92rem; margin:0; color:var(--text-muted);">Amplify practical health, food-saving, and environment tips across your groups.</p>
+          </button>
+
+          <button type="button" class="help-choice js-help-choice" data-help="Contribute skills" aria-checked="false" role="radio">
+            <div class="card-icon gold" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <h3>Contribute Skills</h3>
+            <p style="font-size:0.92rem; margin:0; color:var(--text-muted);">Offer tutoring, graphic design, photography, writing, or tech support for local drives.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Form + Live Community Feed -->
+    <section class="section section-alt" aria-labelledby="volunteer-form-heading">
+      <div class="container community-layout">
+        <div class="form-card">
+          <span class="eyebrow">Step 2</span>
+          <h2 id="volunteer-form-heading" style="margin-bottom:0.4rem;">Volunteer Registration</h2>
+          <p style="color:var(--text-muted); margin-bottom:1.4rem;">
+            Register your interest below. Your commitment immediately updates our active volunteer roster and transparency log.
+          </p>
+
+          <form id="volunteer-form" novalidate>
+            <div class="form-grid">
+              <div class="form-grid form-grid-2">
+                <div class="form-group">
+                  <label for="vol-name">Full Name <span aria-hidden="true">*</span></label>
+                  <input class="form-control" id="vol-name" name="name" type="text" placeholder="e.g., Aarav Sharma" required autocomplete="name" />
+                  <span class="form-error" id="err-name" role="alert"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="vol-email">Email Address <span aria-hidden="true">*</span></label>
+                  <input class="form-control" id="vol-email" name="email" type="email" placeholder="e.g., aarav@example.com" required autocomplete="email" />
+                  <span class="form-error" id="err-email" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-grid form-grid-2">
+                <div class="form-group">
+                  <label for="vol-city">City <span aria-hidden="true">*</span></label>
+                  <input class="form-control" id="vol-city" name="city" type="text" placeholder="e.g., Jaipur" required autocomplete="address-level2" />
+                  <span class="form-error" id="err-city" role="alert"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="vol-help">Preferred Way to Help <span aria-hidden="true">*</span></label>
+                  <select class="form-control" id="vol-help" name="helpMethod" required>
+                    <option value="Volunteer my time">Volunteer my time</option>
+                    <option value="Donate books or clothes">Donate books or clothes</option>
+                    <option value="Share awareness posts">Share awareness posts</option>
+                    <option value="Contribute skills">Contribute skills</option>
+                  </select>
+                  <span class="form-error" id="err-help" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="vol-note">Availability or Notes (Optional)</label>
+                <textarea class="form-control" id="vol-note" name="note" rows="3" placeholder="e.g., Available Sunday mornings; happy to sort donated books or teach math."></textarea>
+              </div>
+
+              <div>
+                <button class="btn btn-primary" type="submit">Complete Volunteer Registration</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="volunteer-success" class="success-panel" hidden role="status" aria-live="polite">
+            <h3>Welcome to Ek Umeed!</h3>
+            <p id="volunteer-success-msg" style="margin-bottom:1rem;"></p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+              <a class="btn btn-primary btn-sm" href="causes.html">Explore Active Causes</a>
+              <a class="btn btn-outline btn-sm" href="transparency.html">View Community Log</a>
+              <button id="volunteer-reset-btn" class="btn btn-ghost btn-sm" type="button">Add Another Volunteer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Recent Commitments Panel -->
+        <aside class="card" aria-labelledby="recent-volunteers-heading">
+          <div class="card-top">
+            <span class="category-tag">Live Roster</span>
+            <span class="badge-gold" id="volunteer-total-badge">0 Active</span>
+          </div>
+          <h3 id="recent-volunteers-heading">Recent Community Sign-Ups</h3>
+          <p style="font-size:0.92rem; margin-bottom:1rem;">Neighbors who recently stepped forward to support local drives:</p>
+          <ul class="feed-list" id="volunteer-feed"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/logo.svg" alt="Ek Umeed logo" width="38" height="38" />
+            <strong>Ek Umeed</strong>
+          </div>
+          <p><em>"Small Contributions, Bigger Smiles."</em><br />Building kinder neighborhoods through shared time and skills.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="causes.html">Causes</a></li>
+            <li><a href="awareness.html">Awareness Hub</a></li>
+            <li><a href="get-involved.html">Get Involved</a></li>
+            <li><a href="transparency.html">Transparency</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Privacy Respect</h3>
+          <p style="margin-top:0; font-size:0.9rem;">Only your name, city, and chosen role appear in the public roster; email addresses are never displayed publicly.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Ek Umeed &bull; Humanity Above Everything</span>
+        <button type="button" class="btn btn-ghost btn-sm js-reset-data" style="color:#D8E6DE; border-color:rgba(255,255,255,0.22);">Reset Local Activity</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

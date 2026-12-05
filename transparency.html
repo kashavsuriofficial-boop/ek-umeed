@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transparency — Ek Umeed</title>
+  <meta name="description" content="Explore how Ek Umeed tracks community contributions, volunteer hours, and local drives openly." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.svg" alt="Ek Umeed logo" width="44" height="44" />
+        <span class="brand-text">
+          <span class="brand-name">Ek Umeed</span>
+          <span class="brand-tagline">Small Contributions, Bigger Smiles.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="causes.html">Causes</a></li>
+          <li><a class="nav-link" href="awareness.html">Awareness</a></li>
+          <li><a class="nav-link" href="get-involved.html">Get Involved</a></li>
+          <li><a class="nav-link" href="transparency.html" aria-current="page">Transparency</a></li>
+        </ul>
+      </nav>
+
+      <a class="btn btn-gold btn-sm header-cta" href="get-involved.html">Join Now</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">Open Accountability</span>
+        <h1>Transparency &amp; Community Impact</h1>
+        <p>
+          Every community action should be clear and verifiable. Follow how pledges, item drives, and volunteer hours are tracked across every neighborhood initiative.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- How Tracking Works -->
+        <div class="section-header">
+          <span class="eyebrow">Accountability Model</span>
+          <h2>How Contributions &amp; Volunteer Support Are Tracked</h2>
+          <p class="lead">Instead of opaque numbers, Ek Umeed logs tangible community outputs—kits packed, meals shared, saplings cared for, and volunteer hours committed.</p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:3.25rem;">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </div>
+            <h3>1. Unit-Based Drive Logs</h3>
+            <p>Each drive records clear physical units—such as book kits, hygiene packs, meal boxes, and saplings—alongside date and city.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon gold" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <h3>2. Privacy-First Reporting</h3>
+            <p>Public records display city-level drive summaries and contributor names only—never personal phone numbers, home addresses, or emails.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <h3>3. Real-Time Ledger Updates</h3>
+            <p>Whenever someone pledges support on Causes or signs up under Get Involved, the impact totals and ledger below update immediately.</p>
+          </article>
+        </div>
+
+        <!-- Live Impact Summary -->
+        <div class="section-header">
+          <span class="eyebrow">Live Totals</span>
+          <h2>Community Impact Summary</h2>
+          <p class="lead">Aggregated totals across active causes and registered volunteers.</p>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:2.75rem;">
+          <div class="stat-card">
+            <span class="category-tag">Volunteer Network</span>
+            <p class="stat-value" id="trans-hours">0 hrs</p>
+            <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Volunteer hours committed across neighborhood drives</p>
+          </div>
+
+          <div class="stat-card">
+            <span class="category-tag">Education &amp; Health</span>
+            <p class="stat-value" id="trans-kits">0 kits</p>
+            <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Study kits &amp; hygiene wellness packs pledged</p>
+          </div>
+
+          <div class="stat-card">
+            <span class="category-tag">Food &amp; Ecology</span>
+            <p class="stat-value" id="trans-meals-trees">0 units</p>
+            <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Community meal boxes &amp; native saplings supported</p>
+          </div>
+
+          <div class="stat-card">
+            <span class="category-tag">Community Reach</span>
+            <p class="stat-value" id="trans-supporters">0</p>
+            <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Total cause supporters across active initiatives</p>
+          </div>
+        </div>
+
+        <!-- Focus Area Progress Breakdown -->
+        <div class="card" style="margin-bottom:2.75rem;">
+          <h3 style="margin-bottom:1rem;">Focus Area Goal Progress</h3>
+          <div class="grid-2" id="trans-breakdown"></div>
+        </div>
+
+        <!-- Filterable Community Activity Ledger -->
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+          <h3 style="margin:0;">Community Activity Ledger</h3>
+          <div class="toolbar-controls">
+            <label class="sr-only" for="ledger-filter">Filter ledger by category</label>
+            <select id="ledger-filter" class="sort-select">
+              <option value="all">All Categories</option>
+              <option value="Education">Education</option>
+              <option value="Health Support">Health Support</option>
+              <option value="Food Assistance">Food Assistance</option>
+              <option value="Environmental Care">Environmental Care</option>
+              <option value="Volunteer Network">Volunteer Network</option>
+              <option value="Awareness Action">Awareness Action</option>
+            </select>
+            <label class="sr-only" for="ledger-search">Search ledger</label>
+            <input id="ledger-search" class="search-input" type="search" placeholder="Filter by city or activity..." />
+            <a class="btn btn-outline btn-sm" href="/api/export.csv" download="ek-umeed-community-data.csv">Export CSV</a>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Focus Area</th>
+                <th scope="col">Activity</th>
+                <th scope="col">Details</th>
+                <th scope="col">City</th>
+                <th scope="col">Contributor</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="policy-callout" role="note">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B4332" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
+          </svg>
+          <div>
+            <strong>Non-Financial Community Coordination Policy:</strong>
+            <p style="margin:0.25rem 0 0; color:var(--text-muted); font-size:0.94rem;">
+              Ek Umeed coordinates awareness campaigns, volunteer hours, and local material drives (such as books, clothes, hygiene supplies, meals, and saplings). This platform does not collect online monetary payments or claim third-party NGO certification; any pledges and volunteer sign-ups made in your browser are stored locally on your device.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/logo.svg" alt="Ek Umeed logo" width="38" height="38" />
+            <strong>Ek Umeed</strong>
+          </div>
+          <p><em>"Small Contributions, Bigger Smiles."</em><br />Open community impact tracking built on trust and clarity.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="causes.html">Causes</a></li>
+            <li><a href="awareness.html">Awareness Hub</a></li>
+            <li><a href="get-involved.html">Get Involved</a></li>
+            <li><a href="transparency.html">Transparency</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Community Charter</h3>
+          <p style="margin-top:0; font-size:0.9rem;">All figures combine baseline community drive records with your live local pledges and registrations.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Ek Umeed &bull; Humanity Above Everything</span>
+        <button type="button" class="btn btn-ghost btn-sm js-reset-data" style="color:#D8E6DE; border-color:rgba(255,255,255,0.22);">Reset Local Activity</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

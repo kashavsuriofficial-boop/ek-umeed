@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awareness Hub — Ek Umeed</title>
+  <meta name="description" content="Read and share practical social-awareness stories and everyday community tips across Education, Health, Food, and Environment." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.svg" alt="Ek Umeed logo" width="44" height="44" />
+        <span class="brand-text">
+          <span class="brand-name">Ek Umeed</span>
+          <span class="brand-tagline">Small Contributions, Bigger Smiles.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="causes.html">Causes</a></li>
+          <li><a class="nav-link" href="awareness.html" aria-current="page">Awareness</a></li>
+          <li><a class="nav-link" href="get-involved.html">Get Involved</a></li>
+          <li><a class="nav-link" href="transparency.html">Transparency</a></li>
+        </ul>
+      </nav>
+
+      <a class="btn btn-gold btn-sm header-cta" href="get-involved.html">Join Now</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">Stories &amp; Practical Guides</span>
+        <h1>Community Awareness Hub</h1>
+        <p>
+          Clear, actionable stories and everyday habits anyone can adopt. Filter by topic, bookmark tips for later, mark actions you have taken, or share directly with your network.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="awareness-stories-heading">
+      <div class="container">
+        <h2 id="awareness-stories-heading" class="sr-only">Awareness Stories</h2>
+
+        <div class="toolbar" role="region" aria-label="Filter and search awareness stories">
+          <div class="filter-bar" role="group" aria-label="Filter awareness stories by category">
+            <button class="filter-btn js-filter-btn" type="button" data-filter="all" aria-pressed="true">All Topics (8)</button>
+            <button class="filter-btn js-filter-btn" type="button" data-filter="Education" aria-pressed="false">Education</button>
+            <button class="filter-btn js-filter-btn" type="button" data-filter="Health" aria-pressed="false">Health</button>
+            <button class="filter-btn js-filter-btn" type="button" data-filter="Food" aria-pressed="false">Food</button>
+            <button class="filter-btn js-filter-btn" type="button" data-filter="Environment" aria-pressed="false">Environment</button>
+            <button class="filter-btn js-filter-btn" type="button" data-filter="saved" aria-pressed="false">Saved (<span id="saved-count">0</span>)</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="sr-only" for="awareness-search">Search awareness tips</label>
+            <input id="awareness-search" class="search-input" type="search" placeholder="Search stories or tips..." />
+          </div>
+        </div>
+
+        <p id="filter-status" class="sr-only" role="status" aria-live="polite">Showing all 8 awareness stories.</p>
+
+        <div class="grid-2" id="awareness-grid">
+          <!-- 1 -->
+          <article class="card js-story-card" data-story-id="edu-books" data-category="Education">
+            <div class="card-top">
+              <span class="category-tag">Education</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>Pass Along Textbooks After Exams</h3>
+            <p>
+              Every academic year, thousands of well-kept textbooks sit unused on shelves. Passing clean books to a younger student in your neighborhood removes a real barrier to learning.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Bundle last year's clean textbooks and erase pencil notes before gifting them to a community reading corner or neighbor.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="edu-books">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="edu-books">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Pass Along Textbooks After Exams — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: Bundle last year's clean textbooks and pass them to a younger student or local reading corner!">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article class="card js-story-card" data-story-id="health-hands" data-category="Health">
+            <div class="card-top">
+              <span class="category-tag">Health</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>Clean Hands, Healthier Classrooms</h3>
+            <p>
+              Regular handwashing with simple soap before meals and after play sharply reduces common stomach and seasonal infections among children, keeping them healthy and in school.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Keep a small refillable soap dispenser at shared community taps or remind kids to wash for 20 seconds before snacks.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="health-hands">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="health-hands">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Clean Hands, Healthier Classrooms — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: 20 seconds of handwashing with soap before meals helps keep kids healthy and in school.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article class="card js-story-card" data-story-id="food-waste" data-category="Food">
+            <div class="card-top">
+              <span class="category-tag">Food</span>
+              <span class="badge-gold">3 min read</span>
+            </div>
+            <h3>Prevent Food Waste at Family Gatherings</h3>
+            <p>
+              Fresh, untouched surplus food from celebrations often goes to waste simply because no one packed it cleanly in time. Planning smaller serving trays keeps leftovers safe and shareable.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Keep clean reusable containers ready before events so untouched extra meals can be safely shared the same evening.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="food-waste">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="food-waste">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Prevent Food Waste at Family Gatherings — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: Pack untouched surplus event food cleanly in reusable containers so it can nourish someone nearby.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 4 -->
+          <article class="card js-story-card" data-story-id="env-sapling" data-category="Environment">
+            <div class="card-top">
+              <span class="category-tag">Environment</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>Water One Street Sapling This Summer</h3>
+            <p>
+              Planting a tree gets all the attention, yet young saplings mostly struggle in their first two dry summers. Consistent watering by nearby residents helps saplings grow into shade trees.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Adopt one young tree outside your street or school and give it a bucket of leftover rinse water twice a week.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="env-sapling">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="env-sapling">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Water One Street Sapling This Summer — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: Adopt one young sapling on your street and water it twice a week to help it survive the heat.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 5 -->
+          <article class="card js-story-card" data-story-id="edu-buddy" data-category="Education">
+            <div class="card-top">
+              <span class="category-tag">Education</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>30-Minute Homework Buddy Circles</h3>
+            <p>
+              Many first-generation learners just need a quiet space and an encouraging older student to explain a tricky math question or read a paragraph aloud with them.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Team up with two classmates to host a free 30-minute reading or homework circle on Saturday mornings.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="edu-buddy">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="edu-buddy">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="30-Minute Homework Buddy Circles — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: Even 30 minutes of weekend reading help can build a younger student's confidence.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 6 -->
+          <article class="card js-story-card" data-story-id="health-elder" data-category="Health">
+            <div class="card-top">
+              <span class="category-tag">Health</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>Check on Elderly Neighbors During Heatwaves</h3>
+            <p>
+              Extreme heat and seasonal flu hit older adults living alone the hardest. A friendly two-minute knock on the door or phone call to check on drinking water and medicines saves lives.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Keep a reminder to check on one elderly neighbor during hot afternoons or offer to pick up their routine groceries.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="health-elder">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="health-elder">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Check on Elderly Neighbors During Heatwaves — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: A two-minute check-in on an elderly neighbor during hot weather makes a real difference.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 7 -->
+          <article class="card js-story-card" data-story-id="food-water" data-category="Food">
+            <div class="card-top">
+              <span class="category-tag">Food</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>Keep Cool Drinking Water Outside Shops &amp; Homes</h3>
+            <p>
+              Delivery riders, street sweepers, and pedestrians spend hours outdoors in harsh sun. Placing a clean, covered earthen pot or water station outside is a timeless act of care.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Refill a clean drinking-water jug or shaded bowl for passersby and stray animals outside your gate each morning.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="food-water">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="food-water">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Keep Cool Drinking Water Outside — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: A clean drinking-water station outside your gate helps workers and travelers beat the heat.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+
+          <!-- 8 -->
+          <article class="card js-story-card" data-story-id="env-recycle" data-category="Environment">
+            <div class="card-top">
+              <span class="category-tag">Environment</span>
+              <span class="badge-gold">2 min read</span>
+            </div>
+            <h3>Separate Dry Recyclables at Home</h3>
+            <p>
+              When paper, cardboard, and clean plastic bottles are mixed with wet kitchen waste, they lose their value and end up in landfills—making sanitation workers' jobs harder too.
+            </p>
+            <div class="tip-box">
+              <strong>Small Action:</strong> Place two clearly labeled bins in your kitchen: one for food scraps and one for dry, rinsed recyclables.
+            </div>
+            <div class="story-actions">
+              <button type="button" class="pill-action js-act-story" data-story-id="env-recycle">
+                <span>&#10003; I Did This</span> (<span class="js-act-count">0</span>)
+              </button>
+              <button type="button" class="pill-action js-save-story" data-story-id="env-recycle">Save Tip</button>
+            </div>
+            <div class="share-row" data-share-title="Separate Dry Recyclables at Home — Ek Umeed" data-share-text="Small Contributions, Bigger Smiles: Separating dry recyclables from wet kitchen waste helps sanitation workers and keeps landfills smaller.">
+              <span class="share-label">Share:</span>
+              <a class="share-btn whatsapp js-share-wa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="share-btn js-share-x" href="#" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+              <a class="share-btn js-share-fb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="share-btn js-share-li" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button class="share-btn js-share-copy" type="button">Copy Tip</button>
+            </div>
+          </article>
+        </div>
+
+        <div id="awareness-empty" class="card" hidden style="text-align:center; padding:2.5rem;">
+          <h3>No matching stories found</h3>
+          <p style="margin-bottom:1rem;">Try clearing your search or switching back to "All Topics".</p>
+          <div>
+            <button type="button" id="awareness-clear-btn" class="btn btn-outline btn-sm">Show All Stories</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/logo.svg" alt="Ek Umeed logo" width="38" height="38" />
+            <strong>Ek Umeed</strong>
+          </div>
+          <p><em>"Small Contributions, Bigger Smiles."</em><br />Practical community awareness and everyday kindness.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="causes.html">Causes</a></li>
+            <li><a href="awareness.html">Awareness Hub</a></li>
+            <li><a href="get-involved.html">Get Involved</a></li>
+            <li><a href="transparency.html">Transparency</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Community Charter</h3>
+          <p style="margin-top:0; font-size:0.9rem;">Saved tips and action counts are stored locally in your browser for quick access without needing an account.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Ek Umeed &bull; Humanity Above Everything</span>
+        <button type="button" class="btn btn-ghost btn-sm js-reset-data" style="color:#D8E6DE; border-color:rgba(255,255,255,0.22);">Reset Local Activity</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

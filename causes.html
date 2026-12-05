@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Causes — Ek Umeed</title>
+  <meta name="description" content="Explore active community causes on Ek Umeed across Education, Health Support, Food Assistance, and Environmental Care." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.svg" alt="Ek Umeed logo" width="44" height="44" />
+        <span class="brand-text">
+          <span class="brand-name">Ek Umeed</span>
+          <span class="brand-tagline">Small Contributions, Bigger Smiles.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="causes.html" aria-current="page">Causes</a></li>
+          <li><a class="nav-link" href="awareness.html">Awareness</a></li>
+          <li><a class="nav-link" href="get-involved.html">Get Involved</a></li>
+          <li><a class="nav-link" href="transparency.html">Transparency</a></li>
+        </ul>
+      </nav>
+
+      <a class="btn btn-gold btn-sm header-cta" href="get-involved.html">Join Now</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" style="background:rgba(255,244,214,0.18); color:#FFF4D6;">Active Initiatives</span>
+        <h1>Community Causes</h1>
+        <p>
+          Browse ongoing local drives across education, health support, food assistance, and environmental care. Pledge supplies or volunteer hours to see community progress update in real time.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Filter, Search & Sort Toolbar -->
+        <div class="toolbar" role="region" aria-label="Filter and sort causes">
+          <div class="filter-bar" role="group" aria-label="Filter causes by category">
+            <button class="filter-btn js-cause-filter" type="button" data-category="all" aria-pressed="true">All Causes</button>
+            <button class="filter-btn js-cause-filter" type="button" data-category="Education" aria-pressed="false">Education</button>
+            <button class="filter-btn js-cause-filter" type="button" data-category="Health Support" aria-pressed="false">Health Support</button>
+            <button class="filter-btn js-cause-filter" type="button" data-category="Food Assistance" aria-pressed="false">Food Assistance</button>
+            <button class="filter-btn js-cause-filter" type="button" data-category="Environmental Care" aria-pressed="false">Environmental Care</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="sr-only" for="cause-search">Search causes</label>
+            <input id="cause-search" class="search-input" type="search" placeholder="Search causes..." />
+            <label class="sr-only" for="cause-sort">Sort causes</label>
+            <select id="cause-sort" class="sort-select">
+              <option value="default">Sort: Featured</option>
+              <option value="highest">Highest Progress</option>
+              <option value="urgent">Needs Most Support</option>
+            </select>
+            <button id="open-new-cause-btn" class="btn btn-gold btn-sm" type="button">+ New Cause</button>
+          </div>
+        </div>
+
+        <p id="causes-status" class="sr-only" role="status" aria-live="polite"></p>
+
+        <div class="grid-2" id="causes-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Accessible Cause Details & Live Pledge Modal -->
+  <div id="cause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <button class="modal-close" type="button" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <span id="modal-category" class="category-tag">Category</span>
+        <span id="modal-cadence" class="badge-gold">Schedule</span>
+      </div>
+      <h2 id="modal-title" style="margin-bottom:0.55rem;">Cause Title</h2>
+      <p id="modal-summary" style="color:var(--text-muted); margin-bottom:0.8rem;"></p>
+      <div id="modal-extra" class="tip-box"></div>
+
+      <div id="modal-progress-box" style="margin-bottom:1.15rem;">
+        <div class="cause-meta">
+          <span id="modal-progress-text">0 / 0</span>
+          <span class="cause-goal" id="modal-supporters-text">0 supporters</span>
+        </div>
+        <div class="progress-track">
+          <div id="modal-progress-fill" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Pledge Form -->
+      <form id="pledge-form" style="border-top:1px solid var(--border); padding-top:1.1rem;" novalidate>
+        <h3 style="font-size:1.12rem; margin-bottom:0.6rem;">Pledge Your Support</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="pledge-type">How would you like to contribute?</label>
+            <select id="pledge-type" class="form-control">
+              <option value="Item / Kit Drop-off">Item / Kit Drop-off</option>
+              <option value="Volunteer Hours">Volunteer Hours</option>
+              <option value="Local Drive Coordination">Local Drive Coordination</option>
+            </select>
+          </div>
+
+          <div>
+            <span style="display:block; font-weight:700; font-size:0.9rem; color:var(--green-900); margin-bottom:0.35rem;" id="pledge-qty-label">Choose contribution units</span>
+            <div class="qty-group" role="group" aria-labelledby="pledge-qty-label">
+              <button type="button" class="qty-btn is-active js-qty-btn" data-qty="1">+1</button>
+              <button type="button" class="qty-btn js-qty-btn" data-qty="2">+2</button>
+              <button type="button" class="qty-btn js-qty-btn" data-qty="5">+5</button>
+              <button type="button" class="qty-btn js-qty-btn" data-qty="10">+10</button>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="pledge-name">Your Name *</label>
+              <input id="pledge-name" class="form-control" type="text" placeholder="e.g., Priya Singh" required />
+            </div>
+            <div class="form-group">
+              <label for="pledge-city">City *</label>
+              <input id="pledge-city" class="form-control" type="text" placeholder="e.g., Jaipur" required />
+            </div>
+          </div>
+
+          <p id="pledge-error" class="form-error" role="alert" style="margin:0;"></p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+            <button type="submit" class="btn btn-primary btn-sm">Confirm Support Pledge</button>
+            <a class="btn btn-outline btn-sm" href="get-involved.html">Full Volunteer Sign-Up</a>
+          </div>
+        </div>
+      </form>
+
+      <div id="pledge-success" class="success-panel" hidden role="status" aria-live="polite" style="margin-top:1rem;">
+        <h3>Support Confirmed!</h3>
+        <p id="pledge-success-msg" style="margin-bottom:0.85rem;"></p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+          <a class="btn btn-primary btn-sm" href="transparency.html">View in Transparency Log</a>
+          <button type="button" id="pledge-another-btn" class="btn btn-outline btn-sm">Add Another Pledge</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible New Cause Creation Modal -->
+  <div id="new-cause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-cause-modal-title" hidden>
+    <div class="modal-dialog">
+      <button class="modal-close" type="button" id="new-cause-close-btn" aria-label="Close modal">&times;</button>
+      <span class="eyebrow" style="margin-bottom:0.65rem;">Community Initiative</span>
+      <h2 id="new-cause-modal-title" style="margin-bottom:0.45rem;">Launch a New Cause</h2>
+      <p style="color:var(--text-muted); margin-bottom:1.1rem; font-size:0.94rem;">Create a real community drive starting at 0 progress. Everyone visiting the site can view and support it immediately.</p>
+
+      <form id="new-cause-form" novalidate>
+        <div class="form-grid">
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="nc-category">Category *</label>
+              <select id="nc-category" class="form-control" required>
+                <option value="Education">Education</option>
+                <option value="Health Support">Health Support</option>
+                <option value="Food Assistance">Food Assistance</option>
+                <option value="Environmental Care">Environmental Care</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="nc-goal">Target Goal (Units) *</label>
+              <input id="nc-goal" class="form-control" type="number" min="5" max="10000" value="100" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="nc-title">Cause Title *</label>
+            <input id="nc-title" class="form-control" type="text" placeholder="e.g., Winter Blanket & Sweater Drive" required />
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="nc-unit">Unit Name *</label>
+              <input id="nc-unit" class="form-control" type="text" placeholder="e.g., Blankets, Kits, Meals" required />
+            </div>
+            <div class="form-group">
+              <label for="nc-location">Location / City *</label>
+              <input id="nc-location" class="form-control" type="text" placeholder="e.g., Delhi NCR Community Center" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="nc-cadence">Schedule / Drive Timing</label>
+            <input id="nc-cadence" class="form-control" type="text" placeholder="e.g., Every Saturday, 9 AM - 12 PM" />
+          </div>
+
+          <div class="form-group">
+            <label for="nc-summary">Description *</label>
+            <textarea id="nc-summary" class="form-control" rows="2" placeholder="Explain what this cause collects and who it supports." required></textarea>
+          </div>
+
+          <p id="nc-error" class="form-error" role="alert" style="margin:0;"></p>
+
+          <div>
+            <button type="submit" class="btn btn-primary btn-sm">Publish Cause Live</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/logo.svg" alt="Ek Umeed logo" width="38" height="38" />
+            <strong>Ek Umeed</strong>
+          </div>
+          <p><em>"Small Contributions, Bigger Smiles."</em><br />Practical community action across education, health, food, and environment.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="causes.html">Causes</a></li>
+            <li><a href="awareness.html">Awareness Hub</a></li>
+            <li><a href="get-involved.html">Get Involved</a></li>
+            <li><a href="transparency.html">Transparency</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Community Charter</h3>
+          <p style="margin-top:0; font-size:0.9rem;">All pledges coordinate non-financial supplies, volunteer hours, and local drop-offs. No online cash transactions occur on this site.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Ek Umeed &bull; Humanity Above Everything</span>
+        <button type="button" class="btn btn-ghost btn-sm js-reset-data" style="color:#D8E6DE; border-color:rgba(255,255,255,0.22);">Reset Local Activity</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

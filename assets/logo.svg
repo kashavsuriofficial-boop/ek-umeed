@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ek Umeed logo">
+  <title>Ek Umeed</title>
+  <!-- Warm cream backdrop with forest green border -->
+  <circle cx="32" cy="32" r="30" fill="#FBF8F1" stroke="#1B4332" stroke-width="3"/>
+  <!-- Soft golden glow -->
+  <circle cx="32" cy="24" r="14" fill="#FFF4D6"/>
+  <!-- Sun rays -->
+  <path d="M32 7v4M19.5 12.2l2.8 2.8M44.5 12.2l-2.8 2.8M15 24h4M45 24h4" stroke="#E09F1F" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Golden rising sun of hope -->
+  <circle cx="32" cy="24" r="8.5" fill="#F4B942"/>
+  <!-- Left cradling leaf / hand -->
+  <path d="M15 39c0-6.5 4.8-11 10.5-11 2.2 0 4.5.9 6.5 2.7v18.8C22.2 49.5 15 45.2 15 39z" fill="#1B4332"/>
+  <path d="M18 39.5c0-4.2 3.2-7.5 7.2-7.5 1.8 0 3.5.7 5 2v12.2c-6.8-.4-12.2-3.2-12.2-6.7z" fill="#2D6A4F"/>
+  <!-- Right cradling leaf / hand -->
+  <path d="M49 39c0-6.5-4.8-11-10.5-11-2.2 0-4.5.9-6.5 2.7v18.8C41.8 49.5 49 45.2 49 39z" fill="#2D6A4F"/>
+  <path d="M46 39.5c0-4.2-3.2-7.5-7.2-7.5-1.8 0-3.5.7-5 2v12.2c6.8-.4 12.2-3.2 12.2-6.7z" fill="#40916C"/>
+  <!-- Center sprout stem -->
+  <path d="M32 31v18.5" stroke="#FBF8F1" stroke-width="2" stroke-linecap="round"/>
+</svg>
