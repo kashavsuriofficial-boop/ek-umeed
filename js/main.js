@@ -1245,7 +1245,7 @@
     // Footer note
     ctx.fillStyle = '#42594D';
     ctx.font = '600 16px "Segoe UI", sans-serif';
-    ctx.fillText('Acknowledged by Co-Founders Aryan Sharma & Chanderpal Singh  •  District Poonch, J&K to the World', 55, 476);
+    ctx.fillText('Acknowledged by Founder Aryan Sharma & Co-Founder Chanderpal Singh  •  District Poonch, J&K to the World', 55, 476);
     ctx.font = '14px "Segoe UI", sans-serif';
     ctx.fillText('Verified Community Support Acknowledgement (Non-80G)  •  https://ek-umeed.onrender.com', 55, 504);
 
